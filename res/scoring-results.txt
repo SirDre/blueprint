@@ -1,0 +1,27 @@
+X1
+31
+1X
+
+W3|S6
+W4|G5
+--|R5
+--|R1
+--|--
+==+==
+W3|R5
+W4|R1
+--|--
+==+==
+--|--
+
++-----------+----+
+| glass     |  0 |
+| recycled  | 15 |
+| stone     |  0 |
+| wood      |  0 |
+| **bonus** |  0 |
++===========+====+
+| total     | 15 |
++-----------+----+
+
+Rule violations: [BUILDING_OVERLARGE, DESCENDING_DICE]
