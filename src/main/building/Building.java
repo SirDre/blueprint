@@ -666,7 +666,7 @@ public class Building {
         return getWoodScorer();
     }
 
-   @Override
+    @Override
     public String toString() {
         if (isEmpty()) {
             return "<< EMPTY BUILDING >>";
@@ -674,62 +674,72 @@ public class Building {
         
         StringBuilder result = new StringBuilder();
         
-        // Format each row of the building
-        // Row 2 (top section)
-        formatBuildingSection(result, 2);
+        // Row 2 (top section - 3 lines)
+        appendThreeLines(result, 2);
         
         // Section divider
         result.append("==+==\n");
         
-        // Row 1 (middle section)
-        formatBuildingSection(result, 1);
+        // Row 1 (middle section - 3 lines)
+        appendThreeLines(result, 1);
         
         // Section divider
         result.append("==+==\n");
         
-        // Row 0 (bottom section)
-        formatBuildingSection(result, 0);
+        // Row 0 (bottom section - 3 lines)
+        appendThreeLines(result, 0);
         
         // Remove trailing newline if exists
         if (result.length() > 0 && result.charAt(result.length() - 1) == '\n') {
             result.deleteCharAt(result.length() - 1);
         }
- 
+    
         return result.toString();
     }
     
     /**
-     * Helper method to format a building section (row) for display.
-     * Each section can have multiple lines representing different stacks.
+     * Helper method to append exactly 3 lines for a row section,
+     * formatted exactly as in the original file.
      * 
      * @param result StringBuilder to append the formatted section to
-     * @param row Row index (0-2)
+     * @param row The row index (0-2)
      */
-    private void formatBuildingSection(StringBuilder result, int row) {
-        // Get all dice stacks for this row
+    private void appendThreeLines(StringBuilder result, int row) {
+        // Get dice stacks for this row
         DiceStack leftStack = building[row][0];
         DiceStack rightStack = building[row][1];
         
-        // Get all dice from both stacks, from bottom to top
+        // IMPORTANT: The dice in the stack are stored from bottom to top,
+        // but we need to display them from top to bottom in the output
         ArrayList<Die> leftDice = leftStack.getDice();
         ArrayList<Die> rightDice = rightStack.getDice();
 
+        // Calculate the maximum height of the two stacks
+        // Determine the maximum height of either stack (limited to 3 for consistent formatting)
+        int maxHeight = Math.max(Math.max(leftDice.size(), rightDice.size()), 3);
         
-        // Display each die pair (or empty space if no die at that position)
-        // Always start from the bottom of each stack
-        int maxHeight = Math.max(rightDice.size(), leftDice.size());
-        
-        for (int i = 0; i <= maxHeight; i++) {
-            // Format left cell
-            String leftCell = (i < leftDice.size()) ? leftDice.get(i).toString() : "--";
+        // Always show exactly 3 lines per section
+        for (int i = 0; i < maxHeight; i++) {
+            String leftCell = "--";
+            String rightCell = "--";
             
-            // Format right cell
-            String rightCell = (i < rightDice.size()) ? rightDice.get(i).toString() : "--";
+            // Calculate the index in the dice list (if any)
+            // First line (i=0) has highest dice in stack, if any
+            int leftIndex = leftDice.size() - maxHeight + i;
+            int rightIndex = rightDice.size() - maxHeight + i;
             
-            // Add the formatted line to the result
+            // If there's a die at this position, get its string representation
+            if (leftIndex >= 0 && leftIndex < leftDice.size()) {
+                leftCell = leftDice.get(leftIndex).toString();
+            }
+            
+            if (rightIndex >= 0 && rightIndex < rightDice.size()) {
+                rightCell = rightDice.get(rightIndex).toString();
+            }
+            
+            // Append the formatted line
             result.append(leftCell).append("|").append(rightCell).append("\n");
         }
-        
     }
 
 }

@@ -78,6 +78,15 @@ public class BuildingFileReader {
                 List<String> sectionLines = sections.get(i);
                 int row = 2 - i; // Map file sections to building rows
                 
+                // Process each line in the section (top to bottom in file = top to bottom in stack)
+                // But we need to add dice from bottom to top in the stack
+                // So we'll reverse the order of adding
+                List<List<Die>> stacksInRow = new ArrayList<>();
+                for (int col = 0; col < 2; col++) {
+                    stacksInRow.add(new ArrayList<>());
+                }
+                
+                // First, collect all dice in each stack (top to bottom)
                 for (String sectionLine : sectionLines) {
                     String[] cells = sectionLine.split(DIVIDER);
                     
@@ -104,18 +113,19 @@ public class BuildingFileReader {
                                     // Create the die
                                     Die die = new Die(material, value);
                                     
-                                    // Get the stack for this position
-                                    DiceStack stack = building.getStack(row, col);
-                                    if (stack == null) {
-                                        // If no stack exists yet, create a new one
-                                        stack = new DiceStack();
-                                    }
-                                    
-                                    // Add the die to the stack
-                                    building.add(die, row, col);
+                                    // Add to our temporary list (top to bottom)
+                                    stacksInRow.get(col).add(die);
                                 }
                             }
                         }
+                    }
+                }
+                
+                // Now add dice to the building in reverse order (bottom to top)
+                for (int col = 0; col < 2; col++) {
+                    List<Die> diceInStack = stacksInRow.get(col);
+                    for (int j = diceInStack.size() - 1; j >= 0; j--) {
+                        building.add(diceInStack.get(j), row, col);
                     }
                 }
             }

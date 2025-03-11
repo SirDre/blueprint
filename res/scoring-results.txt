@@ -2,25 +2,26 @@ X1
 31
 1X
 
+--|--
+--|--
 --|W3
---|--
 ==+==
-S6|W4
-R5|--
 G5|--
---|--
+R5|--
+S6|W4
 ==+==
-R1|--
 --|--
+--|--
+R1|--
 
 +-----------+----+
-| glass     |  0 |
-| recycled  |  0 |
-| stone     |  0 |
-| wood      |  0 |
+| glass     |  5 |
+| recycled  |  5 |
+| stone     |  5 |
+| wood      |  6 |
 | **bonus** |  0 |
 +===========+====+
-| total     |  0 |
+| total     | 21 |
 +-----------+----+
 
-Rule violations: [DESCENDING_DICE]
+Rule violations: NONE

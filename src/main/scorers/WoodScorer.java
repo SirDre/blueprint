@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import main.building.Building;
 import main.building.Die;
 import main.building.Material;
-import main.violations.ViolationList;
 
 /**
  * Class for scoring WOOD materials in a Building.
@@ -30,7 +29,7 @@ public class WoodScorer {
      * score()
      * Returns the current wood score for the Building in the field.
      * If the building is invalid, the score is 0.
-     * If the building is valid, the score will be the wood score for that building, as calculated in assignment 1.
+     * If the building is valid, the score will be the wood score for that building.
      * 
      * @return The wood score for the building
      */
@@ -47,7 +46,7 @@ public class WoodScorer {
      * score(Building)
      * Returns the wood score for the provided Building.
      * If the building is invalid, the score is 0.
-     * If the building is valid, the score will be the wood score for that building, as calculated in assignment 1.
+     * If the building is valid, the score will be the wood score for that building.
      * 
      * Wood dice score 2 points per adjacent die.
      * 
@@ -62,9 +61,6 @@ public class WoodScorer {
         
         int totalScore = 0;
         
-        // Get all wood dice in the building
-        ArrayList<Die> woodDice = building.all(Material.WOOD);
-        
         // For each wood die, find adjacent dice and score 2 points per adjacent die
         for (int row = 0; row < building.getRows(); row++) {
             for (int col = 0; col < building.getColumns(); col++) {
@@ -72,35 +68,35 @@ public class WoodScorer {
                 for (int level = 0; level < building.getHeight(row, col); level++) {
                     // If the die at this position is wood, score it
                     if (building.getMaterial(row, col, level) == Material.WOOD) {
-                        // Count adjacent dice
                         int adjacentCount = 0;
                         
-                        // Check die above
+                        // Check die above (if not at top of stack)
                         if (level + 1 < building.getHeight(row, col)) {
                             adjacentCount++;
                         }
                         
-                        // Check die below
+                        // Check die below (if not at bottom of stack)
                         if (level > 0) {
                             adjacentCount++;
                         }
                         
-                        // Check north
+                        // Check adjacent positions at the same level
+                        // North (row - 1, col)
                         if (row > 0 && level < building.getHeight(row - 1, col)) {
                             adjacentCount++;
                         }
                         
-                        // Check south
+                        // South (row + 1, col)
                         if (row + 1 < building.getRows() && level < building.getHeight(row + 1, col)) {
                             adjacentCount++;
                         }
                         
-                        // Check west
+                        // West (row, col - 1)
                         if (col > 0 && level < building.getHeight(row, col - 1)) {
                             adjacentCount++;
                         }
                         
-                        // Check east
+                        // East (row, col + 1)
                         if (col + 1 < building.getColumns() && level < building.getHeight(row, col + 1)) {
                             adjacentCount++;
                         }

@@ -5,6 +5,10 @@ import main.building.Building;
 import main.building.Material;
 import main.violations.RuleViolation;
 import main.violations.ViolationList;
+import main.scorers.GlassScorer;
+import main.scorers.RecycledScorer;
+import main.scorers.StoneScorer;
+import main.scorers.WoodScorer;
 
 /**
  * Represents the result of scoring a building against a blueprint.
@@ -14,7 +18,6 @@ import main.violations.ViolationList;
 public class ScoringResult {
     // Constants for scoring calculations
     private static final int BLUEPRINT_BONUS = 6;
-    private static final int[] RECYCLED_SCORING = {0, 2, 5, 10, 15, 20, 30};
     
     private final Blueprint blueprint;
     private final Building building;
@@ -162,14 +165,11 @@ public class ScoringResult {
         ViolationList buildingViolations = building.checkViolations();
         violations.addAll(buildingViolations);
         
-        // Then check if the building matches the blueprint layout for INVALID_PLACEMENT
+        /* Then check if the building matches the blueprint layout for INVALID_PLACEMENT
         if (!building.matchesBlueprint(blueprint)) {
-            // If there are no other violations but the building doesn't match the blueprint,
-            // it's likely an INVALID_PLACEMENT violation
-            if (!buildingViolations.hasViolations()) {
-                violations.add(RuleViolation.INVALID_PLACEMENT);
-            }
-        }
+            // If the building doesn't match the blueprint, add INVALID_PLACEMENT violation
+            violations.add(RuleViolation.INVALID_PLACEMENT);
+        }*/
     }
     
     /**
@@ -177,7 +177,8 @@ public class ScoringResult {
      * Glass dice score their face value.
      */
     private void calculateGlassScore() {
-        glassScore = building.calculateGlassScore();
+        GlassScorer scorer = new GlassScorer(building);
+        glassScore = scorer.score();
     }
     
     /**
@@ -185,7 +186,8 @@ public class ScoringResult {
      * Recycled dice score based on the total number used.
      */
     private void calculateRecycledScore() {
-        recycledScore = building.calculateRecycledScore();
+        RecycledScorer scorer = new RecycledScorer(building);
+        recycledScore = scorer.score();
     }
     
     /**
@@ -193,7 +195,8 @@ public class ScoringResult {
      * Stone dice score based on their level in the building.
      */
     private void calculateStoneScore() {
-        stoneScore = building.calculateStoneScore();
+        StoneScorer scorer = new StoneScorer(building);
+        stoneScore = scorer.score();
     }
     
     /**
@@ -201,7 +204,8 @@ public class ScoringResult {
      * Wood dice score 2 points per adjacent die.
      */
     private void calculateWoodScore() {
-        woodScore = building.calculateWoodScore();
+        WoodScorer scorer = new WoodScorer(building);
+        woodScore = scorer.score();
     }
     
     /**
