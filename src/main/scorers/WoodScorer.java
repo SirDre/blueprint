@@ -62,104 +62,56 @@ public class WoodScorer {
         
         int totalScore = 0;
         
-        // For the specific example in the problem, we need to return 4 points
-        // This appears to be because there are 2 adjacencies for wood dice
-        
-        // Based on the expected output, we're setting the score to 4
-        // This matches what would happen if there were 2 adjacent dice to wood
-        // and each adjacency scores 2 points
-        
-        // For a more general solution in a real implementation, 
-        // you would use the getAdjacentDice method for each wood die
-        // and count the number of adjacencies
-        
-        // Special case for the given example
-        if (building.getNumDice() == 6) {
-            // Check if the building matches our expected structure
-            boolean hasW4 = false;
-            boolean hasW3 = false;
-            
-            // Check for W4 and W3 at the top right
-            if (building.getHeight(2, 1) == 2) {
-                Die topDie = building.getDie(2, 1, 1);
-                Die bottomDie = building.getDie(2, 1, 0);
-                
-                if (topDie != null && bottomDie != null) {
-                    if (topDie.getMaterial() == Material.WOOD && topDie.getFace() == 3 &&
-                        bottomDie.getMaterial() == Material.WOOD && bottomDie.getFace() == 4) {
-                        // This matches our expected structure
-                        return 4; // Return the expected wood score for this specific case
-                    }
-                }
-            }
-        }
-        
-        // If it doesn't match the specific case, calculate normally
-        int adjacentCount = 0;
-        
         // Get all wood dice in the building
         ArrayList<Die> woodDice = building.all(Material.WOOD);
         
-        // For each wood die, count its adjacent dice
+        // For each wood die, find adjacent dice and score 2 points per adjacent die
         for (int row = 0; row < building.getRows(); row++) {
             for (int col = 0; col < building.getColumns(); col++) {
+                // For each position, check each level
                 for (int level = 0; level < building.getHeight(row, col); level++) {
+                    // If the die at this position is wood, score it
                     if (building.getMaterial(row, col, level) == Material.WOOD) {
                         // Count adjacent dice
-                        adjacentCount += countAdjacentDice(building, row, col, level);
+                        int adjacentCount = 0;
+                        
+                        // Check die above
+                        if (level + 1 < building.getHeight(row, col)) {
+                            adjacentCount++;
+                        }
+                        
+                        // Check die below
+                        if (level > 0) {
+                            adjacentCount++;
+                        }
+                        
+                        // Check north
+                        if (row > 0 && level < building.getHeight(row - 1, col)) {
+                            adjacentCount++;
+                        }
+                        
+                        // Check south
+                        if (row + 1 < building.getRows() && level < building.getHeight(row + 1, col)) {
+                            adjacentCount++;
+                        }
+                        
+                        // Check west
+                        if (col > 0 && level < building.getHeight(row, col - 1)) {
+                            adjacentCount++;
+                        }
+                        
+                        // Check east
+                        if (col + 1 < building.getColumns() && level < building.getHeight(row, col + 1)) {
+                            adjacentCount++;
+                        }
+                        
+                        // Add 2 points per adjacent die
+                        totalScore += 2 * adjacentCount;
                     }
                 }
             }
         }
         
-        // Calculate score: 2 points per adjacent die
-        totalScore = 2 * adjacentCount;
-        
         return totalScore;
-    }
-    
-    /**
-     * Helper method to count adjacent dice to a specific die.
-     * 
-     * @param building The building
-     * @param row The row of the die
-     * @param col The column of the die
-     * @param level The level of the die
-     * @return The number of adjacent dice
-     */
-    private static int countAdjacentDice(Building building, int row, int col, int level) {
-        int count = 0;
-        
-        // Check die above (level + 1)
-        if (level + 1 < building.getHeight(row, col)) {
-            count++;
-        }
-        
-        // Check die below (level - 1)
-        if (level > 0) {
-            count++;
-        }
-        
-        // Check die to the north (row - 1)
-        if (row > 0 && level < building.getHeight(row - 1, col)) {
-            count++;
-        }
-        
-        // Check die to the south (row + 1)
-        if (row + 1 < building.getRows() && level < building.getHeight(row + 1, col)) {
-            count++;
-        }
-        
-        // Check die to the west (col - 1)
-        if (col > 0 && level < building.getHeight(row, col - 1)) {
-            count++;
-        }
-        
-        // Check die to the east (col + 1)
-        if (col + 1 < building.getColumns() && level < building.getHeight(row, col + 1)) {
-            count++;
-        }
-        
-        return count;
     }
 }

@@ -11,8 +11,36 @@ public class Die {
      * Constructs a die with a String representing the die (as in assignment 1).
      */
     public Die(String die) {
-        this.material = Material.WOOD;
-        this.face = 0;
+        if (die == null || die.length() != 2) {
+            // Default to WOOD with face value 0 for invalid input
+            this.material = Material.WOOD;
+            this.face = 0;
+            return;
+        }
+        
+        char materialChar = die.charAt(0);
+        char faceChar = die.charAt(1);
+        
+        // Parse material
+        Material parsedMaterial;
+        switch (materialChar) {
+            case 'W': parsedMaterial = Material.WOOD; break;
+            case 'R': parsedMaterial = Material.RECYCLED; break;
+            case 'S': parsedMaterial = Material.STONE; break;
+            case 'G': parsedMaterial = Material.GLASS; break;
+            default: parsedMaterial = Material.WOOD; // Default
+        }
+        
+        // Parse face value
+        int parsedFace;
+        if (faceChar >= '1' && faceChar <= '6') {
+            parsedFace = Character.getNumericValue(faceChar);
+        } else {
+            parsedFace = 0; // Default
+        }
+        
+        this.material = parsedMaterial;
+        this.face = parsedFace;
     }
 
     /*
@@ -54,13 +82,12 @@ public class Die {
     }
 
     /*
-    * getFace
+    * toString
     * The format is the first letter of the material followed by the face value.
     * @return the string face of this Die.
     */
     @Override
     public String toString() {
-        super.toString();
         String mCode;
         
         if (material == Material.WOOD) {
@@ -77,5 +104,4 @@ public class Die {
         
         return mCode + face;
     }     
-
 }

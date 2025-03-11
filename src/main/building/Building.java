@@ -694,8 +694,7 @@ public class Building {
         if (result.length() > 0 && result.charAt(result.length() - 1) == '\n') {
             result.deleteCharAt(result.length() - 1);
         }
-
-        
+ 
         return result.toString();
     }
     

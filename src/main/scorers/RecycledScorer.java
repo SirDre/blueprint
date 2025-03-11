@@ -48,7 +48,7 @@ public class RecycledScorer {
      * @return The recycled score for the provided building
      */
     public static int score(Building building) {
-        if (building == null) {
+        if (building == null || building.getViolations().hasViolations()) {
             return 0;
         }
         

@@ -43,6 +43,17 @@ public class ScoringResult {
         // Check for rule violations in the building
         checkViolations();
         
+        // If there are violations, all scores should be zero
+        if (violations.hasViolations()) {
+            glassScore = 0;
+            recycledScore = 0;
+            stoneScore = 0;
+            woodScore = 0;
+            bonusScore = 0;
+            totalScore = 0;
+            return;
+        }
+        
         // Calculate scores for each material type
         calculateGlassScore();
         calculateRecycledScore();
@@ -151,24 +162,13 @@ public class ScoringResult {
         ViolationList buildingViolations = building.checkViolations();
         violations.addAll(buildingViolations);
         
-        // Then check if the building matches the blueprint layout
-        // This will check for INVALID_PLACEMENT violations
+        // Then check if the building matches the blueprint layout for INVALID_PLACEMENT
         if (!building.matchesBlueprint(blueprint)) {
-            // If there's no other violations but the building doesn't match the blueprint,
+            // If there are no other violations but the building doesn't match the blueprint,
             // it's likely an INVALID_PLACEMENT violation
-            if (!buildingViolations.hasViolations() && !violations.hasViolations()) {
+            if (!buildingViolations.hasViolations()) {
                 violations.add(RuleViolation.INVALID_PLACEMENT);
             }
-        }
-        
-        // If there are rule violations, all scores should be zero
-        if (violations.hasViolations()) {
-            glassScore = 0;
-            recycledScore = 0;
-            stoneScore = 0;
-            woodScore = 0;
-            bonusScore = 0;
-            totalScore = 0;
         }
     }
     
@@ -185,9 +185,7 @@ public class ScoringResult {
      * Recycled dice score based on the total number used.
      */
     private void calculateRecycledScore() {
-        int recycledCount = building.countDiceOfMaterial(Material.RECYCLED);
-        recycledScore = recycledCount > 0 && recycledCount <= RECYCLED_SCORING.length - 1 
-                        ? RECYCLED_SCORING[recycledCount] : 0;
+        recycledScore = building.calculateRecycledScore();
     }
     
     /**
@@ -212,8 +210,7 @@ public class ScoringResult {
      */
     private void calculateBonusScore() {
         // Check if building perfectly matches blueprint
-        bonusScore = building.matchesBlueprint(blueprint) && !violations.hasViolations() 
-                    ? BLUEPRINT_BONUS : 0;
+        bonusScore = building.matchesBlueprint(blueprint) ? BLUEPRINT_BONUS : 0;
     }
     
     /**

@@ -1,7 +1,5 @@
 package main.scorers;
 
-import java.util.ArrayList;
-
 import main.building.Building;
 import main.building.Die;
 import main.building.Material;
@@ -61,12 +59,20 @@ public class GlassScorer {
         
         int glassScore = 0;
         
-        // Get all glass dice in the building
-        ArrayList<Die> glassDice = building.all(Material.GLASS);
-        
-        // For each glass die, add its face value to the score
-        for (Die die : glassDice) {
-            glassScore += die.getFace();
+        // Iterate through all dice in the building
+        for (int row = 0; row < building.getRows(); row++) {
+            for (int col = 0; col < building.getColumns(); col++) {
+                // For each position that has at least one die
+                if (building.getDiceCount(row, col) > 0) {
+                    // Check each die in the stack at this position
+                    for (int level = 0; level < building.getDiceCount(row, col); level++) {
+                        // If the die is glass, add its face value to the score
+                        if (building.getMaterial(row, col, level) == Material.GLASS) {
+                            glassScore += building.getFaceValue(row, col, level);
+                        }
+                    }
+                }
+            }
         }
         
         return glassScore;

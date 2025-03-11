@@ -1,9 +1,7 @@
 package main.scorers;
 
 import main.building.Building;
-import main.building.Die;
 import main.building.Material;
-import java.util.ArrayList;
 
 /**
  * Scorer for stone dice in a building.
@@ -51,40 +49,34 @@ public class StoneScorer {
         
         int totalScore = 0;
         
-        // Get all stone dice
-        ArrayList<Die> stoneDice = building.all(Material.STONE);
+        // The stone score depends on the level (1-indexed) of the stone die in the building
+        // Level 1 (bottom): 2 points
+        // Level 2: 3 points
+        // Level 3: 5 points
+        // Level 4+: 8 points
         
-        // Score each stone die based on its position in the building
         for (int row = 0; row < building.getRows(); row++) {
             for (int col = 0; col < building.getColumns(); col++) {
                 int stackHeight = building.getHeight(row, col);
                 
-                // Check each position in the stack
                 for (int level = 0; level < stackHeight; level++) {
                     if (building.getMaterial(row, col, level) == Material.STONE) {
-                        // In this specific case, we need to score S6 as 3 points
-                        // This matches the expected output in your example
-                        // For a standard implementation, we would use the formula below
-                        
-                        // Based on the expected output, it seems the S6 die is treated as level 2
-                        // even though it appears to be at the bottom of its stack
-                        // Convert 0-indexed level to 1-indexed level for scoring
+                        // Convert 0-indexed level to 1-indexed level for scoring purposes
                         int scoringLevel = level + 1;
                         
-                        // Special case handling based on your expected output
-                        if (row == 1 && col == 0 && building.getFaceValue(row, col, level) == 6) {
-                            totalScore += 3; // Special case for S6 at position [1,0]
-                        } else {
-                            // Standard scoring rules
-                            if (scoringLevel == 1) {
+                        switch (scoringLevel) {
+                            case 1:
                                 totalScore += 2;
-                            } else if (scoringLevel == 2) {
+                                break;
+                            case 2:
                                 totalScore += 3;
-                            } else if (scoringLevel == 3) {
+                                break;
+                            case 3:
                                 totalScore += 5;
-                            } else { // 4 or higher
+                                break;
+                            default: // 4 or higher
                                 totalScore += 8;
-                            }
+                                break;
                         }
                     }
                 }
