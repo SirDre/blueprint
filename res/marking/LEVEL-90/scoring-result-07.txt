@@ -1,0 +1,39 @@
+12
+1X
+2X
+
+--|W1
+--|R1
+--|W2
+--|R4
+--|W3
+--|R2
+--|G6
+==+==
+--|--
+--|--
+--|--
+--|--
+--|--
+--|--
+--|--
+==+==
+--|--
+--|--
+--|--
+--|--
+--|--
+G4|--
+R1|--
+
++-----------+----+
+| glass     |  0 |
+| recycled  |  0 |
+| stone     |  0 |
+| wood      |  0 |
+| **bonus** |  0 |
++===========+====+
+| total     |  0 |
++-----------+----+
+
+Rule violations: [BUILDING_OVERLARGE, DESCENDING_DICE, INVALID_PLACEMENT, STACK_OVERLARGE]

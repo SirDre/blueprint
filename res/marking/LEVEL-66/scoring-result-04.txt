@@ -1,0 +1,24 @@
+12
+1X
+2X
+
+R3|--
+==+==
+G6|--
+R1|--
+==+==
+G3|--
+G3|--
+R1|R4
+
++-----------+----+
+| glass     |  0 |
+| recycled  |  0 |
+| stone     |  0 |
+| wood      |  0 |
+| **bonus** |  0 |
++===========+====+
+| total     |  0 |
++-----------+----+
+
+Rule violations: [BUILDING_OVERLARGE]

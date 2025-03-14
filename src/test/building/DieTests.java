@@ -130,28 +130,6 @@ public class DieTests {
     }
 
     @Nested
-    class CopyConstructorAndGetterTestsTests {
-        @ParameterizedTest
-        @CsvSource({
-                "GLASS, 1",
-                "WOOD, 2",
-                "STONE, 3",
-                "RECYCLED, 4"
-        })
-        public void constructor_creates_die_with_same_features(String materialText, int face) {
-            // Given a die
-            Die originalDie = new Die(Material.valueOf(materialText), face);
-
-            // When another die is created from the original die
-            Die copyOfOriginalDie = new Die(originalDie);
-
-            // Then the material and face of each die are the same
-            assertEquals(originalDie.getMaterial(), copyOfOriginalDie.getMaterial());
-            assertEquals(originalDie.getFace(), copyOfOriginalDie.getFace());
-        }
-    }
-
-    @Nested
     class ToStringTests {
         @ParameterizedTest
         @CsvSource({

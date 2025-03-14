@@ -57,23 +57,25 @@ public class ViolationList {
         violations.addAll(otherViolationList.violations);
     }
 
-    @Override
+    
     /**
      * Returns either NONE or an alphabetically-ordered list of rules violations.
      * 
      * @returns a properly-formatted list representation
      */
+    @Override
     public String toString() {
         if (violations.isEmpty()) {
             return "NONE";
         }
-
+    
         ArrayList<String> msgs = new ArrayList<>();
         for (RuleViolation violation : violations) {
             msgs.add(violation.toString());
         }
         Collections.sort(msgs);
-
+    
+        // The toString method should return the actual list format with square brackets
         return msgs.toString();
     }
 }

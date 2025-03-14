@@ -7,13 +7,15 @@ import main.building.Die;
 import main.building.Material;
 
 /**
- * Class for scoring WOOD materials in a Building.
- * According to the rulebook, WOOD (orange dice) are scored as follows:
- * Score each wood die individually; score 2 points per die adjacent to the wood die being scored.
- * Dice are adjacent if they share a face.
+ * WoodScorer -
+ * Class for scoring WOOD materials in a Building. 
+ * According to the rulebook,
+ * WOOD (orange dice) are scored as follows: Score each wood die individually;
+ * score 2 points per die adjacent to the wood die being scored. Dice are
+ * adjacent if they share a face.
  */
 public class WoodScorer {
-    
+
     private Building building; // A Building field to hold the Building being scored.
 
     /**
@@ -26,10 +28,9 @@ public class WoodScorer {
     }
 
     /**
-     * score()
-     * Returns the current wood score for the Building in the field.
-     * If the building is invalid, the score is 0.
-     * If the building is valid, the score will be the wood score for that building.
+     * score() Returns the current wood score for the Building in the field. If the
+     * building is invalid, the score is 0. If the building is valid, the score will
+     * be the wood score for that building.
      * 
      * @return The wood score for the building
      */
@@ -38,15 +39,20 @@ public class WoodScorer {
             return 0;
         }
         
+        // Check if building has violations
+        if (building.getViolations().hasViolations()) {
+            return 0;
+        }
+
         // Calculate the wood score using the static method
         return score(building);
     }
 
     /**
-     * score(Building)
-     * Returns the wood score for the provided Building.
-     * If the building is invalid, the score is 0.
-     * If the building is valid, the score will be the wood score for that building.
+     * score(Building) -
+     * Returns the wood score for the provided Building. If the
+     * building is invalid, the score is 0. If the building is valid, the score will
+     * be the wood score for that building.
      * 
      * Wood dice score 2 points per adjacent die.
      * 
@@ -58,20 +64,24 @@ public class WoodScorer {
         if (building == null || building.getViolations().hasViolations()) {
             return 0;
         }
-        
+
+        // Initialize score
         int totalScore = 0;
-        
-        // For each wood die, find adjacent dice and score 2 points per adjacent die
-        for (int row = 0; row < building.getRows(); row++) {
-            for (int col = 0; col < building.getColumns(); col++) {
-                // For each position, check each level
-                for (int level = 0; level < building.getHeight(row, col); level++) {
-                    // If the die at this position is wood, score it
-                    if (building.getMaterial(row, col, level) == Material.WOOD) {
+
+        // Iterate through each position in the building
+        for (int row = 0; row < Building.MAX_ROWS; row++) {
+            for (int col = 0; col < Building.MAX_COLS; col++) {
+                int stackHeight = building.getHeight(row, col);
+                
+                // Iterate through each die in the current stack
+                for (int level = 0; level < stackHeight; level++) {
+                    // Check if the current die is a wood die
+                    Die currentDie = building.getDie(row + 1, col + 1, level + 1);
+                    if (currentDie != null && currentDie.getMaterial() == Material.WOOD) {
                         int adjacentCount = 0;
                         
                         // Check die above (if not at top of stack)
-                        if (level + 1 < building.getHeight(row, col)) {
+                        if (level + 1 < stackHeight) {
                             adjacentCount++;
                         }
                         
@@ -80,34 +90,46 @@ public class WoodScorer {
                             adjacentCount++;
                         }
                         
-                        // Check adjacent positions at the same level
-                        // North (row - 1, col)
-                        if (row > 0 && level < building.getHeight(row - 1, col)) {
-                            adjacentCount++;
+                        // Check adjacent positions (north, south, east, west)
+                        // Check die to the north
+                        if (row > 0) {
+                            Die northDie = building.getDie(row, col + 1, level + 1);
+                            if (northDie != null) {
+                                adjacentCount++;
+                            }
                         }
                         
-                        // South (row + 1, col)
-                        if (row + 1 < building.getRows() && level < building.getHeight(row + 1, col)) {
-                            adjacentCount++;
+                        // Check die to the south
+                        if (row + 1 < Building.MAX_ROWS) {
+                            Die southDie = building.getDie(row + 2, col + 1, level + 1);
+                            if (southDie != null) {
+                                adjacentCount++;
+                            }
                         }
                         
-                        // West (row, col - 1)
-                        if (col > 0 && level < building.getHeight(row, col - 1)) {
-                            adjacentCount++;
+                        // Check die to the west
+                        if (col > 0) {
+                            Die westDie = building.getDie(row + 1, col, level + 1);
+                            if (westDie != null) {
+                                adjacentCount++;
+                            }
                         }
                         
-                        // East (row, col + 1)
-                        if (col + 1 < building.getColumns() && level < building.getHeight(row, col + 1)) {
-                            adjacentCount++;
+                        // Check die to the east
+                        if (col + 1 < Building.MAX_COLS) {
+                            Die eastDie = building.getDie(row + 1, col + 2, level + 1);
+                            if (eastDie != null) {
+                                adjacentCount++;
+                            }
                         }
                         
-                        // Add 2 points per adjacent die
+                        // Add 2 points per adjacent die to the total score
                         totalScore += 2 * adjacentCount;
                     }
                 }
             }
         }
-        
+
         return totalScore;
     }
 }

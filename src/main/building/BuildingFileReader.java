@@ -2,156 +2,124 @@ package main.building;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
- * Reads a building from a file.
- * The format of the file expected is a grid:
- * - "--|--" represents empty spaces
- * - "==+==" represents section dividers (not part of the building)
- * - Entries like "W3", "S6" represent dice with material and value
- *   (W=Wood, S=Stone, R=Recycled, G=Glass)
+ * BuildingFileReader - reads a building from a file. The format of the file
+ * building-01.txt is: [row.1] col.1 = "G3"
  * 
- * The file is read from top to bottom, where:
- * - The top section in the file represents row 2 in the building
- * - The middle section in the file represents row 1 in the building
- * - The bottom section in the file represents row 0 in the building
+ * [row.2]
+ * 
+ * [row.3]
+ * 
+ * 
+ * Where: - Each [row.X] indicates the start of a new row section - col.Y = "XZ"
+ * entries specify a die at column Y with material X and face value Z
  */
 public class BuildingFileReader {
 
-    private static final String EMPTY_SPACE = "--";
-    private static final String DIVIDER = "\\|"; // Regex for splitting on vertical bar
-    private static final String SECTION_DIVIDER = "==+=="; 
+  /**
+   * BuildingFileReader() - Private constructor to prevent instantiation
+   */
+  private BuildingFileReader() {
+  }
 
-    /**
-     * Private constructor to prevent instantiation
-     */
-    private BuildingFileReader() {        
-    }
+  /**
+   * Loads a building from the specified file path in the new format: [row.1]
+   * col.1 = "G3"
+   * 
+   * [row.2]
+   * 
+   * [row.3]
+   * 
+   * @param filenamePath the path to the building file
+   * @return a Building object constructed from the file contents
+   * @throws Exception if the file cannot be read or has an invalid format
+   */
+  public static Building load(String filenamePath) throws Exception {
+    Building building = new Building();
 
-    /**
-     * Loads a building from a file.
-     * 
-     * @param filenamePath the path to the building file
-     * @return a Building object constructed from the file contents
-     * @throws Exception if the file cannot be read or has an invalid format
-     */
-    public static Building load(String filenamePath) throws Exception {
-        Building building = new Building();
-        
-        try (BufferedReader reader = new BufferedReader(new FileReader(filenamePath))) {
-            List<String> lines = new ArrayList<>();
-            String line;
-            
-            while ((line = reader.readLine()) != null) {
-                lines.add(line);
+    try (BufferedReader reader = new BufferedReader(new FileReader(filenamePath))) {
+      String line;
+      int currentRow = -1;
+
+      while ((line = reader.readLine()) != null) {
+        line = line.trim();
+
+        // Process non-empty lines
+        if (!line.isEmpty()) {
+          // Check if line defines a row
+          if (line.startsWith("[row.") && line.endsWith("]")) {
+            String rowNumberStr = line.substring(5, line.length() - 1);
+            try {
+              currentRow = Integer.parseInt(rowNumberStr);
+            } catch (NumberFormatException e) {
+              throw new Exception("Invalid row format: " + line);
             }
-            
-            if (lines.isEmpty()) {
-                return building; // Empty file, return empty building
-            }
-            
-            // Process the building sections
-            List<List<String>> sections = new ArrayList<>();
-            List<String> currentSection = new ArrayList<>();
-            
-            for (String currentLine : lines) {
-                if (currentLine.equals(SECTION_DIVIDER)) {
-                    if (!currentSection.isEmpty()) {
-                        sections.add(new ArrayList<>(currentSection));
-                        currentSection.clear();
-                    }
-                } else {
-                    currentSection.add(currentLine);
-                }
-            }
-            
-            // Add the last section if it's not empty
-            if (!currentSection.isEmpty()) {
-                sections.add(new ArrayList<>(currentSection));
-            }
-            
-            // Process each section (top to bottom in file = row 2 to 0 in building)
-            for (int i = 0; i < sections.size(); i++) {
-                List<String> sectionLines = sections.get(i);
-                int row = 2 - i; // Map file sections to building rows
-                
-                // Process each line in the section (top to bottom in file = top to bottom in stack)
-                // But we need to add dice from bottom to top in the stack
-                // So we'll reverse the order of adding
-                List<List<Die>> stacksInRow = new ArrayList<>();
-                for (int col = 0; col < 2; col++) {
-                    stacksInRow.add(new ArrayList<>());
-                }
-                
-                // First, collect all dice in each stack (top to bottom)
-                for (String sectionLine : sectionLines) {
-                    String[] cells = sectionLine.split(DIVIDER);
-                    
-                    // Process left and right positions
-                    for (int col = 0; col < Math.min(cells.length, 2); col++) {
-                        String cellContent = cells[col].trim();
-                        
-                        // Skip empty cells
-                        if (cellContent.equals(EMPTY_SPACE)) {
-                            continue;
-                        }
-                        
-                        // Parse die information
-                        if (cellContent.length() == 2) {
-                            char materialChar = cellContent.charAt(0);
-                            char valueChar = cellContent.charAt(1);
-                            
-                            // Validate the die format
-                            if (valueChar >= '1' && valueChar <= '6') {
-                                int value = Character.getNumericValue(valueChar);
-                                Material material = getMaterial(materialChar);
-                                
-                                if (material != null) {
-                                    // Create the die
-                                    Die die = new Die(material, value);
-                                    
-                                    // Add to our temporary list (top to bottom)
-                                    stacksInRow.get(col).add(die);
-                                }
+          } else if (currentRow >= 1 && currentRow <= Building.MAX_ROWS && line.startsWith("col.")) {
+            // Process column entries if we're in a valid row section
+            int equalsPos = line.indexOf('=');
+            if (equalsPos != -1) {
+              String colPart = line.substring(0, equalsPos).trim();
+              String valuePart = line.substring(equalsPos + 1).trim();
+
+              // Extract column number
+              if (colPart.startsWith("col.")) {
+                String colNumberStr = colPart.substring(4).trim();
+                try {
+                  int column = Integer.parseInt(colNumberStr);
+
+                  // Extract die information from the quoted value: "G3 S2 W1"
+                  if (valuePart.startsWith("\"") && valuePart.endsWith("\"")) {
+                    String diceStr = valuePart.substring(1, valuePart.length() - 1);
+                    String[] diceArr = diceStr.split(" ");
+
+                    // Process each die in the string
+                    for (String dieCode : diceArr) {
+                      if (dieCode.length() == 2) {
+                        char materialChar = dieCode.charAt(0);
+                        char faceChar = dieCode.charAt(1);
+
+                        // Validate face value is a digit between 1-6
+                        if (Character.isDigit(faceChar) && faceChar >= '1' && faceChar <= '6') {
+                          int faceValue = Character.getNumericValue(faceChar);
+
+                          // Create die only if material is valid
+                          if (materialChar == 'W' || materialChar == 'G' || materialChar == 'R'
+                              || materialChar == 'S') {
+
+                            // Map material character to Material enum
+                            Material material = null;
+                            if (materialChar == 'W') {
+                              material = Material.WOOD;
+                            } else if (materialChar == 'G') {
+                              material = Material.GLASS;
+                            } else if (materialChar == 'R') {
+                              material = Material.RECYCLED;
+                            } else if (materialChar == 'S') {
+                              material = Material.STONE;
                             }
+
+                            // Create the die and add it to the building
+                            Die die = new Die(material, faceValue);
+                            building.add(die, currentRow, column);
+                          }
                         }
+                      }
                     }
+                  }
+                } catch (NumberFormatException e) {
+                  // Invalid column number, skip this line
                 }
-                
-                // Now add dice to the building in reverse order (bottom to top)
-                for (int col = 0; col < 2; col++) {
-                    List<Die> diceInStack = stacksInRow.get(col);
-                    for (int j = diceInStack.size() - 1; j >= 0; j--) {
-                        building.add(diceInStack.get(j), row, col);
-                    }
-                }
+              }
             }
-        } catch (IOException e) {
-            throw new Exception("Error reading building file: " + e.getMessage());
+          }
         }
-        
-        // Check for rule violations
-        building.checkViolations();
-        
-        return building;
+      }
     }
-    
-    /**
-     * Helper method to convert a character to a Material enum value.
-     * 
-     * @param materialChar the character representing a material (W, R, S, G)
-     * @return the corresponding Material enum value, or null if invalid
-     */
-    private static Material getMaterial(char materialChar) {
-        switch (materialChar) {
-            case 'W': return Material.WOOD;
-            case 'R': return Material.RECYCLED;
-            case 'S': return Material.STONE;
-            case 'G': return Material.GLASS;
-            default: return null;
-        }
-    }
+
+    // Check for rule violations
+    building.getViolations();
+
+    return building;
+  }
 }

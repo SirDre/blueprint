@@ -1,0 +1,23 @@
+12
+1X
+2X
+
+G1|--
+R3|--
+==+==
+G4|--
+==+==
+--|G6
+G5|R5
+
++-----------+----+
+| glass     |  0 |
+| recycled  |  0 |
+| stone     |  0 |
+| wood      |  0 |
+| **bonus** |  0 |
++===========+====+
+| total     |  0 |
++-----------+----+
+
+Rule violations: [DESCENDING_DICE]

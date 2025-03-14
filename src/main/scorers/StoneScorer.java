@@ -1,9 +1,11 @@
 package main.scorers;
 
 import main.building.Building;
+import main.building.Die;
 import main.building.Material;
 
 /**
+ * StoneScorer 
  * Scorer for stone dice in a building.
  * Stone dice score based on their level in the building:
  * - 2 points for level 1 (bottom level)
@@ -12,9 +14,12 @@ import main.building.Material;
  * - 8 points for level 4 or higher
  */
 public class StoneScorer {
+
+    // Points for each level (1-indexed)
+    private static final int[] LEVEL_POINTS = {0, 2, 3, 5, 8};
     
     private Building building;
-    
+
     /**
      * Constructs a StoneScorer for the specified building.
      * 
@@ -23,7 +28,7 @@ public class StoneScorer {
     public StoneScorer(Building building) {
         this.building = building;
     }
-    
+
     /**
      * Returns the stone score for the building.
      * 
@@ -35,7 +40,7 @@ public class StoneScorer {
         }
         return score(building);
     }
-    
+
     /**
      * Calculates the stone score for a building.
      * 
@@ -49,35 +54,26 @@ public class StoneScorer {
         
         int totalScore = 0;
         
-        // The stone score depends on the level (1-indexed) of the stone die in the building
-        // Level 1 (bottom): 2 points
-        // Level 2: 3 points
-        // Level 3: 5 points
-        // Level 4+: 8 points
+        // According to the rulebook:
+        // BLACK (stone): Score each black die individually; the black die being scored is worth
+        // 2/3/5/8 points for being on the 1st/2nd/3rd/4th (or higher) level of a building.
         
-        for (int row = 0; row < building.getRows(); row++) {
-            for (int col = 0; col < building.getColumns(); col++) {
-                int stackHeight = building.getHeight(row, col);
-                
-                for (int level = 0; level < stackHeight; level++) {
-                    if (building.getMaterial(row, col, level) == Material.STONE) {
-                        // Convert 0-indexed level to 1-indexed level for scoring purposes
-                        int scoringLevel = level + 1;
-                        
-                        switch (scoringLevel) {
-                            case 1:
-                                totalScore += 2;
-                                break;
-                            case 2:
-                                totalScore += 3;
-                                break;
-                            case 3:
-                                totalScore += 5;
-                                break;
-                            default: // 4 or higher
-                                totalScore += 8;
-                                break;
+        // Iterate through each position in the building
+        for (int row = 1; row <= Building.MAX_ROWS; row++) {
+            for (int col = 1; col <= Building.MAX_COLS; col++) {
+                // Check each level at this position
+                for (int level = 1; level <= 6; level++) { // Maximum of 6 dice in a stack
+                    Die die = building.getDie(row, col, level);
+                    if (die != null && die.getMaterial() == Material.STONE) {
+                        // Calculate points based on level
+                        int points;
+                        if (level >= 4) {
+                            points = 8; // 4th level or higher gets 8 points
+                        } else {
+                            points = LEVEL_POINTS[level];
                         }
+                        
+                        totalScore += points;
                     }
                 }
             }

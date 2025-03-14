@@ -3,152 +3,215 @@ package main.blueprint;
 import java.util.ArrayList;
 
 /**
- * Represents a blueprint in the Blueprints board game.
- * A blueprint is a 3x3 grid that shows where dice can be placed and
- * what heights should be targeted at each position.
+ * Represents a blueprint in the Blueprints board game. A blueprint is a 3x2
+ * grid that shows where dice can be placed and what heights should be targeted
+ * at each position.
  */
 public class Blueprint {
 
     /**
-     * The string representation of the blueprint layout.
-     * This is a read-only field that stores the original blueprint format.
+     * The string representation of the blueprint layout. This is a read-only field
+     * that stores the original blueprint format.
      */
     private final String BLUEPRINT;
 
     /**
-     * Constructs an empty blueprint.
-     * This constructor should generally not be used directly.
+     * Blueprint() - Default constructor of blueprint. This constructor should
+     * generally not be used directly.
      */
-    public Blueprint() { 
+    public Blueprint() {
         this.BLUEPRINT = "";
     }
 
     /**
      * Constructs a blueprint based on the provided string representation.
      * 
-     * @param blueprint The string representation of the blueprint layout,
-     *                  typically loaded from a file.
+     * @param blueprint The string representation of the blueprint layout, typically
+     *                  loaded from a file.
      */
-    public Blueprint(String blueprint) {        
+    public Blueprint(String blueprint) {
         this.BLUEPRINT = blueprint;
     }
 
     /**
-     * Checks if the specified position on the blueprint is an open space
-     * where dice can be placed.
+     * Checks if the specified position on the blueprint is an open space where dice
+     * can be placed.
      *
-     * @param row The row index of the position to check (0-2)
-     * @param column The column index of the position to check (0-2)
-     * @return true if this position has a valid height target (1, 2, or 3)
-     *         and is therefore a legal placement space
+     * @param row    The row index of the position to check (1-3)
+     * @param column The column index of the position to check (1-2)
+     * @return true if this position has a valid height target (1, 2, or 3) and is
+     *         therefore a legal placement space
      */
     public boolean isOpenSpace(int row, int column) {
         // Check if the requested position is within bounds
-        if (row < 0 || column < 0) {
+        if (row < 1 || row > 3 || column < 1 || column > 2) {
             return false;
         }
-        
-        String[] rows = BLUEPRINT.split("\n");
-        if (rows.length <= row) {
+
+        // Split the blueprint into rows (could be separated by spaces or newlines)
+        String[] rows;
+        if (BLUEPRINT.contains("\n")) {
+            rows = BLUEPRINT.split("\n");
+        } else {
+            rows = BLUEPRINT.split(" ");
+        }
+
+        // Check if we have enough rows
+        if (rows.length < row) {
             return false;
         }
-        
-        String currentRow = rows[row];
-        if (currentRow.length() <= column) {
+
+        // Get the characters for the specified row
+        String currentRow = rows[row - 1];
+
+        // Check if the column index is within bounds for this row
+        if (column > currentRow.length()) {
             return false;
         }
-        
-        char space = currentRow.charAt(column);
+
+        // Get the character at the specified position
+        char space = currentRow.charAt(column - 1);
+
+        // A space is open if it has a valid height target (1, 2, or 3)
         return space >= '1' && space <= '3';
     }
 
     /**
-     * Checks if the specified position on the blueprint is a prohibited space
-     * where dice cannot be placed (marked with 'X').
+     * isProhibitedSpace(int, int) - Checks if the specified position on the
+     * blueprint is a prohibited space where dice cannot be placed (marked with 'X')
      *
-     * @param row The row index of the position to check (0-2)
-     * @param column The column index of the position to check (0-2)
+     * @param row    The row index of the position to check (1-3)
+     * @param column The column index of the position to check (1-2)
      * @return true if this position is marked as prohibited (X)
      */
     public boolean isProhibitedSpace(int row, int column) {
         // Check if the requested position is within bounds
-        if (row < 0 || column < 0) {
+        if (row < 1 || row > 3 || column < 1 || column > 2) {
             return false;
         }
-        
-        String[] rows = BLUEPRINT.split("\n");
-        if (rows.length <= row) {
+
+        // Split the blueprint into rows (could be separated by spaces or newlines)
+        String[] rows;
+        if (BLUEPRINT.contains("\n")) {
+            rows = BLUEPRINT.split("\n");
+        } else {
+            rows = BLUEPRINT.split(" ");
+        }
+
+        // Check if we have enough rows
+        if (rows.length < row) {
             return false;
         }
-        
-        String currentRow = rows[row];
-        if (currentRow.length() <= column) {
+
+        // Get the characters for the specified row
+        String currentRow = rows[row - 1];
+
+        // Check if the column index is within bounds for this row
+        if (column > currentRow.length()) {
             return false;
         }
-        
-        return currentRow.charAt(column) == 'X';
+
+        // Get the character at the specified position
+        char space = currentRow.charAt(column - 1);
+
+        // A space is prohibited if it is marked with 'X'
+        return space == 'X';
     }
 
     /**
      * Returns the target height at the specified position on the blueprint.
      * 
-     * @param row The row index of the position (0-2)
-     * @param column The column index of the position (0-2)
-     * @return The target height (1, 2, or 3) at the given position, or 0 if 
-     *         the position is out of bounds or not a valid height target
+     * @param row    The row index of the position (1-3)
+     * @param column The column index of the position (1-2)
+     * @return The target height (1, 2, or 3) at the given position, or 0 if the
+     *         position is prohibited or not a valid height target
      */
     public int heightTargetAt(int row, int column) {
         // Check if the requested position is within bounds
-        if (row < 0 || column < 0) {
+        if (row < 1 || row > 3 || column < 1 || column > 2) {
             return 0;
         }
-        
-        String[] rows = BLUEPRINT.split("\n");
-        if (rows.length <= row) {
+
+        // Split the blueprint into rows (could be separated by spaces or newlines)
+        String[] rows;
+        if (BLUEPRINT.contains("\n")) {
+            rows = BLUEPRINT.split("\n");
+        } else {
+            rows = BLUEPRINT.split(" ");
+        }
+
+        // Check if we have enough rows
+        if (rows.length < row) {
             return 0;
         }
-        
-        String currentRow = rows[row];
-        if (currentRow.length() <= column) {
+
+        // Get the characters for the specified row
+        String currentRow = rows[row - 1];
+
+        // Check if the column index is within bounds for this row
+        if (column > currentRow.length()) {
             return 0;
         }
-        
-        char value = currentRow.charAt(column);
+
+        // Get the character at the specified position
+        char value = currentRow.charAt(column - 1);
+
+        // Check if it's a valid height target (1, 2, or 3)
         if (value >= '1' && value <= '3') {
             return Character.getNumericValue(value);
         }
-        
-        return 0; // Not a height target
+
+        return 0; // Not a height target (might be 'X' or another character)
     }
-    
+
     /**
-     * Returns the target height at the specified position on the blueprint.
-     * This is an alias for heightTargetAt to maintain compatibility with the Building class.
+     * getHeight(int, int) - Returns the target height at the specified position on
+     * the blueprint. This is an alias for heightTargetAt to maintain compatibility
+     * with the Building class.
      * 
-     * @param row The row index of the position (0-2)
-     * @param column The column index of the position (0-2)
-     * @return The target height (1, 2, or 3) at the given position, or -1 if 
-     *         the position is a prohibited space, or 0 if out of bounds
+     * @param row    The row index of the position (1-3)
+     * @param column The column index of the position (1-2)
+     * @return The target height (1, 2, or 3) at the given position, or -1 if the
+     *         position is a prohibited space, or 0 if out of bounds
      */
     public int getHeight(int row, int column) {
         // Check if this is a prohibited space
         if (isProhibitedSpace(row, column)) {
             return -1; // Indicates a prohibited space
         }
-        
-        // Otherwise return the height target or 0
+
+        // return the height target or 0
         return heightTargetAt(row, column);
     }
 
     /**
-     * Returns the string representation of this blueprint.
-     * The format consists of the 3 rows separated by newline characters,
-     * matching the original input format.
+     * Returns the string representation of this blueprint. The format consists of
+     * the 3 rows separated by newline characters.
      * 
      * @return The string representation of this blueprint
-     */    
+     */
     @Override
     public String toString() {
-        return BLUEPRINT;
+        if (BLUEPRINT.isEmpty()) {
+            return "";
+        }
+
+        // If the blueprint already contains newlines, return it as is
+        if (BLUEPRINT.contains("\n")) {
+            return BLUEPRINT;
+        }
+
+        // If the blueprint uses spaces as separators, replace them with newlines
+        String[] rows = BLUEPRINT.split(" ");
+        StringBuilder result = new StringBuilder();
+
+        for (int i = 0; i < rows.length; i++) {
+            result.append(rows[i]);
+            if (i < rows.length - 1) {
+                result.append("\n");
+            }
+        }
+
+        return result.toString();
     }
 }
