@@ -11,7 +11,8 @@ import main.violations.RuleViolation;
 import main.violations.ViolationList;
 
 /**
- * Building Class - Building Represents a building in the game. A building is
+ * Building Class - 
+ * Building Represents a building in the game. A building is
  * made up of 3 rows and 2 columns of DiceStacks. The building can be checked
  * for validity and rule violations.
  */
@@ -20,7 +21,7 @@ public class Building {
     // constants for building dimensions
     public static final int MAX_ROWS = 3;
     public static final int MAX_COLS = 2;
-    private static final int MAX_DICE = 6;
+    public static final int MAX_DICE = 6;
 
     private DiceStack[][] building; // field to hold the six (3 rows, 2 cols) DiceStacks that make up this Building.
     private int height; // field to hold the height of this Building.
@@ -627,7 +628,7 @@ public class Building {
 
         // Remove trailing newline if exists
         if (result.length() > 0 && result.charAt(result.length() - 1) == '\n') {
-            result.deleteCharAt(result.length() - 1);
+            result.deleteCharAt(result.length() - 1); // remove the last newline
         }
 
         return result.toString();

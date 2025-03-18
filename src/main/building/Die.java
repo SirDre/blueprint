@@ -1,5 +1,24 @@
 package main.building;
 
+/**
+ * Dice Class -
+ * in a building must follow placement rules - a die can only be placed on top
+ * of a die with equal or lower value.
+ * Each die has two main properties:
+ * <ul>
+ *   <li>material: The type of building material (Wood, Recycled, Stone, or Glass)</li>
+ *   <li>face: The number on the top face of the die (1-6)</li>
+ * </ul>
+ * <p>
+ * According to the rulebook:
+ * <ul>
+ *   <li>WOOD (orange): 2 points per adjacent die</li>
+ *   <li>RECYCLED (green): 2/5/10/15/20/30 points for using 1/2/3/4/5/6 dice</li>
+ *   <li>STONE (black): 2/3/5/8 points for being on the 1st/2nd/3rd/4th+ level</li>
+ *   <li>GLASS (clear): Worth the face value</li>
+ * </ul>
+ * <p>
+ */
 public class Die {
     
     private final Material material; // A final Material field to hold this Die's material.
@@ -18,21 +37,16 @@ public class Die {
             char faceChar = die.charAt(1);
             
             // Parse material
-            switch (materialChar) {
-                case 'W':
-                    this.material = Material.WOOD;
-                    break;
-                case 'R':
-                    this.material = Material.RECYCLED;
-                    break;
-                case 'S':
-                    this.material = Material.STONE;
-                    break;
-                case 'G':
-                    this.material = Material.GLASS;
-                    break;
-                default:
-                    this.material = Material.WOOD; // Default to WOOD if unrecognized
+            if (materialChar == 'W') {
+                this.material = Material.WOOD;
+            } else if (materialChar == 'R') {
+                this.material = Material.RECYCLED;
+            } else if (materialChar == 'S') {
+                this.material = Material.STONE;
+            } else if (materialChar == 'G') {
+                this.material = Material.GLASS;
+            } else {
+                this.material = Material.WOOD; // Default to WOOD if unrecognized
             }
             
             // Parse face value
@@ -48,7 +62,7 @@ public class Die {
         }
     }
 
-    /*
+    /**
      * Copy constructor.
      * Creates a deep copy of another Die.
      * 
@@ -59,7 +73,7 @@ public class Die {
         this.face = die.face;
     }
 
-    /*
+    /**
     * Die Constructor
     * An overloaded constructor. Constructs a die with the provided material and the provided face.
     */
@@ -68,8 +82,8 @@ public class Die {
         this.face = face;
     }
 
-    /*
-    * getMaterial
+    /**
+    * getMaterial() -
     *
     * @return the material of this die
     */
@@ -77,8 +91,8 @@ public class Die {
         return material;
     } 
 
-    /*
-    * getFace
+    /**
+    * getFace() -
     *
     * @return the face value of this die
     */
@@ -86,8 +100,8 @@ public class Die {
         return face;
     }
 
-    /*
-    * toString
+    /**
+    * toString () -
     * The format is the first letter of the material followed by the face value.
     * @return the string face of this Die.
     */

@@ -1,23 +1,21 @@
 package main.scoringresult;
 
-import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
-import main.building.Building;
+import java.io.PrintWriter;
 
 /**
- * ScoringResultFileWriter Class - Writes a ScoringResult to a file in the
+ * ScoringResultFileWriter Class - 
+ * Writes a ScoringResult to a file in the
  * format shown in the example files.
  */
 public class ScoringResultFileWriter {
-    
+
     // ScoringResult for scoring result and total
     private final ScoringResult result;
 
     /**
-     * ScoringResultFileWriter() - 
-     * Default constructor for the given
-     * scoring result.
+     * ScoringResultFileWriter() - Default constructor for the given scoring result.
      * 
      * @param result the scoring result to be written to a file
      */
@@ -27,8 +25,8 @@ public class ScoringResultFileWriter {
 
     /**
      * ScoringResultFileWriter(ScoreResult) - 
-     * Constructor for the given
-     * scoring result.
+     * Constructor for the given scoring
+     * result.
      * 
      * @param result the scoring result to be written to a file
      */
@@ -44,42 +42,41 @@ public class ScoringResultFileWriter {
      * @throws IOException if an I/O error occurs during writing
      */
     public void write(String resultPath) throws IOException {
-        BufferedWriter writer = new BufferedWriter(new FileWriter(resultPath));
+        PrintWriter writer = new PrintWriter(new FileWriter(resultPath));
 
         // Write the blueprint pattern
         writer.write(result.getBlueprint().toString());
-        writer.newLine();
-        writer.newLine(); // Add an extra newline for the empty line between blueprint and building
+        writer.write("\n");
+        writer.write("\n"); // Add an extra newline for the empty line between blueprint and building
 
         // Write the building representation directly from the Building object
         writer.write(result.getBuilding().toString());
-        writer.newLine();
-        writer.newLine();
+        writer.write("\n");
+        writer.write("\n");
 
         // Write the score breakdown table
         writeScoreTable(writer);
-        writer.newLine();
-        writer.newLine();
+        writer.write("\n");
+        writer.write("\n");
 
         // Write rule violations
         writer.write("Rule violations: " + result.getViolations().toString());
 
-        // Close the writer
-        writer.close();
+        writer.close(); // Always close the writer
+
     }
 
     /**
-     * writeScoreTable(BufferedWriter) - 
-     * Helper method to write the score breakdown
-     * table.
+     * writeScoreTable(PrintWriter) - 
+     * Help to write the score breakdown table.
      * 
-     * @param writer the BufferedWriter to write to
+     * @param writer the PrintWriter to write to
      * @throws IOException if an I/O error occurs during writing
      */
-    private void writeScoreTable(BufferedWriter writer) throws IOException {
+    private void writeScoreTable(PrintWriter writer) {
         // Write table header
         writer.write("+-----------+----+");
-        writer.newLine();
+        writer.write("\n");
 
         // Write material scores
         writeScoreLine(writer, "glass", result.getGlassScore());
@@ -90,7 +87,7 @@ public class ScoringResultFileWriter {
 
         // Write table divider
         writer.write("+===========+====+");
-        writer.newLine();
+        writer.write("\n");
 
         // Write total score
         writeScoreLine(writer, "total", result.getTotalScore());
@@ -100,16 +97,16 @@ public class ScoringResultFileWriter {
     }
 
     /**
-     * writeScoreLine(BufferedWriter, String, int) - Helper method to write a single
-     * score line in the table.
+     * writeScoreLine(PrintWriter, String, int) - 
+     * Help to write a single score line in the table.
      * 
-     * @param writer the BufferedWriter to write to
+     * @param writer the PrintWriter to write to
      * @param label  the label for the score (material name or "total")
      * @param score  the score value
-     * @throws IOException if an I/O error occurs during writing
      */
-    private void writeScoreLine(BufferedWriter writer, String label, int score) throws IOException {
-        writer.write(String.format("| %-9s | %2d |", label, score));
-        writer.newLine();
+    private void writeScoreLine(PrintWriter writer, String label, int score) {
+        String line = String.format("| %-9s | %2d |", label, score);
+        writer.write(line);
+        writer.write("\n");
     }
 }

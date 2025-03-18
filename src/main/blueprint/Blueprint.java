@@ -1,12 +1,19 @@
 package main.blueprint;
 
-import java.util.ArrayList;
-
 /**
- * Represents a blueprint in the Blueprints board game. A blueprint is a 3x2
- * grid that shows where dice can be placed and what heights should be targeted
- * at each position.
- */
+* Blueprint -
+* Defines a building in the game Blueprints.
+* A blueprint defines a 3x2 grid that describes where dice should be positioned 
+* and the target heights for each position. each space on the blueprint can either 
+* have a target height (1, 2, or 3) indicating a legal placement space and desired 
+* stack height or be marked with a prohibited (X) where dice cannot be placed.
+* The blueprints for building construction within the game should be scored as a 6-point bonus 
+* if the building perfectly matches the blueprint. When represented as a string, each row of 
+* this blueprint is separated by a newline character; 
+* e.g., "`1X\n21\n3X`" means "height 1 in row 1 column 1, height 2 in row 2 column 1, and <...>".
+* height 3 in row 3 column 1, height 1 in row 2 column 2, and no spaces in row 1 column 2 plus 
+* row 3 column 2.
+*/
 public class Blueprint {
 
     /**

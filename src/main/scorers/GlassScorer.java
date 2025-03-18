@@ -65,7 +65,7 @@ public class GlassScorer {
             for (int col = 0; col < Building.MAX_COLS; col++) {
                 // Check each possible level (max 6 dice stacked)
                 for (int level = 0; level <= 6; level++) {
-                    Die die = building.getDie(row + 1, col + 1, level + 1);
+                    Die die = building.getDie(row + 1, col + 1, level + 1); // Get the die at this position
                     if (die != null && die.getMaterial() == Material.GLASS) {
                         // Add the face value to the score
                         glassScore += die.getFace();
