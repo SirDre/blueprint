@@ -34,7 +34,7 @@ public class RecycledScorer {
      * @return The recycled score for this building
      */
     public int score() {
-        if (building == null) {
+        if (building.isEmpty()) {
             return 0;
         }
         // Check if building has violations
@@ -58,7 +58,7 @@ public class RecycledScorer {
      * @return The recycled score for the provided building
      */
     public static int score(Building building) {
-        if (building == null) {
+        if (building.isEmpty()) {
             return 0;
         }
         

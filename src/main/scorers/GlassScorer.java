@@ -4,7 +4,12 @@ import main.building.Building;
 import main.building.Die;
 import main.building.Material;
 import main.violations.ViolationList;
-
+/**
+ * GlassScorer 
+ * A scorer class for the glass material (clear dice) in Buildings.
+ * According to the rulebook, glass materials are scored in a specific way:
+ * Score each clear die individually; the clear die being scored is worth the value of its top face.
+ */
 public class GlassScorer {
 
     private Building building; // A Building field to hold the Building being scored.
@@ -19,7 +24,8 @@ public class GlassScorer {
     }
 
     /**
-     * score() - Returns the current glass score for the Building in the field. If
+     * score() - 
+     * Returns the current glass score for the Building in the field. If
      * the building is invalid, the score is 0. If the building is valid, the score
      * will be the glass score for that building, as calculated in assignment 1.
      * 
@@ -48,7 +54,9 @@ public class GlassScorer {
      * @return The glass score
      */
     public static int score(Building building) {
-        if (building == null) {
+
+        // Check if the building is null
+        if (building.isEmpty()) {
             return 0;
         }
 

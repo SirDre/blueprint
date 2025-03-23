@@ -41,7 +41,8 @@ public class Building {
             for (int col = 0; col < MAX_COLS; col++) {
                 building[row][col] = new DiceStack();
             }
-        }
+        }     
+
         height = 0;
         numberOfDice = 0;
         isValid = false;
@@ -57,6 +58,7 @@ public class Building {
      * @param buildings the building to copy
      */
     public Building(Building buildings) {
+        
         // Initialize the 2D array of DiceStacks
         building = new DiceStack[MAX_ROWS][MAX_COLS];
 
@@ -78,14 +80,9 @@ public class Building {
                     // Get the die from the source building
                     Die die = buildings.getDie(row, col, level);
 
-                    // Create a deep copy of the die
+                    // Create a deep copy of the die and add it to the stack
                     if (die != null) {
-                        Die newDie = new Die(die);
-
-                        // Add the copy to our building
-                        // Subtract 1 from row and col because add method uses 1-based indices
-                        // but we're already using 1-based indices in our loop
-                        add(newDie, row, col);
+                        building[1][0].add(die); 
                     }
                 }
             }

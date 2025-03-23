@@ -35,7 +35,7 @@ public class StoneScorer {
      * @return the stone score
      */
     public int score() {
-        if (building == null) {
+        if (building.isEmpty()) {
             return 0;
         }
         return score(building);

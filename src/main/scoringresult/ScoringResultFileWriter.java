@@ -55,7 +55,32 @@ public class ScoringResultFileWriter {
         writer.write("\n");
 
         // Write the score breakdown table
-        writeScoreTable(writer);
+        // Write table header
+        writer.write("+-----------+----+");
+        writer.write("\n");
+
+        // Write material scores
+        writer.write(String.format("| %-9s | %2d |", "glass", result.getGlassScore()));
+        writer.write("\n");
+        writer.write(String.format("| %-9s | %2d |", "recycled", result.getRecycledScore()));
+        writer.write("\n");
+        writer.write(String.format("| %-9s | %2d |", "stone", result.getStoneScore()));
+        writer.write("\n");
+        writer.write(String.format("| %-9s | %2d |", "wood", result.getWoodScore()));
+        writer.write("\n");
+        writer.write(String.format("| %-9s | %2d |", "**bonus**", result.getBonusScore()));
+        writer.write("\n");
+
+        // Write table divider
+        writer.write("+===========+====+");
+        writer.write("\n");
+
+        // Write total score
+        writer.write(String.format("| %-9s | %2d |", "total", result.getTotalScore()));
+        writer.write("\n");
+
+        // Write table footer
+        writer.write("+-----------+----+");
         writer.write("\n");
         writer.write("\n");
 
@@ -65,48 +90,5 @@ public class ScoringResultFileWriter {
         writer.close(); // Always close the writer
 
     }
-
-    /**
-     * writeScoreTable(PrintWriter) - 
-     * Help to write the score breakdown table.
-     * 
-     * @param writer the PrintWriter to write to
-     * @throws IOException if an I/O error occurs during writing
-     */
-    private void writeScoreTable(PrintWriter writer) {
-        // Write table header
-        writer.write("+-----------+----+");
-        writer.write("\n");
-
-        // Write material scores
-        writeScoreLine(writer, "glass", result.getGlassScore());
-        writeScoreLine(writer, "recycled", result.getRecycledScore());
-        writeScoreLine(writer, "stone", result.getStoneScore());
-        writeScoreLine(writer, "wood", result.getWoodScore());
-        writeScoreLine(writer, "**bonus**", result.getBonusScore());
-
-        // Write table divider
-        writer.write("+===========+====+");
-        writer.write("\n");
-
-        // Write total score
-        writeScoreLine(writer, "total", result.getTotalScore());
-
-        // Write table footer
-        writer.write("+-----------+----+");
-    }
-
-    /**
-     * writeScoreLine(PrintWriter, String, int) - 
-     * Help to write a single score line in the table.
-     * 
-     * @param writer the PrintWriter to write to
-     * @param label  the label for the score (material name or "total")
-     * @param score  the score value
-     */
-    private void writeScoreLine(PrintWriter writer, String label, int score) {
-        String line = String.format("| %-9s | %2d |", label, score);
-        writer.write(line);
-        writer.write("\n");
-    }
+ 
 }
