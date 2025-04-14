@@ -1,7 +1,14 @@
 package main.building;
 
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.Scanner;
+import main.space.Space;
+import main.space.Row;
+import main.exceptions.checked.InvalidBuildingException;
+import main.logging.SimpleLogger;
+import main.space.Col;
 
 /**
  * BuildingFileReader - reads a building from a file. The format of the file
@@ -25,6 +32,24 @@ public class BuildingFileReader {
     }
 
     /**
+     * Loads a building from the specified file path in the format:
+     * [row.1] col.1 = "G3"
+     * 
+     * [row.2]
+     * 
+     * [row.3]
+     * 
+     * @param filenamePath the path to the building file
+     * @return a Building object constructed from the file contents
+     * @throws InvalidBuildingException if the file cannot be read or has an invalid
+     *                                  format
+     */
+    public static Building load(String filenamePath) throws FileNotFoundException, InvalidBuildingException {
+        SimpleLogger logger = new SimpleLogger();
+        return load(filenamePath, logger);
+    }
+
+    /**
      * Loads a building from the specified file path in the new format: [row.1]
      * col.1 = "G3"
      * 
@@ -34,15 +59,15 @@ public class BuildingFileReader {
      * 
      * @param filenamePath the path to the building file
      * @return a Building object constructed from the file contents
-     * @throws Exception if the file cannot be read or has an invalid format
+     * @throws IOException if the file cannot be read or has an invalid format
      */
-    public static Building load(String filenamePath) throws Exception {
+    public static Building load(String filenamePath, SimpleLogger logger) throws FileNotFoundException, InvalidBuildingException {
         Building building = new Building();
 
         // Read the file and populate the building with scanner
         Scanner scanner = new Scanner(new File(filenamePath)); // throws FileNotFoundException
 
-        int currentRow = -1;
+        int currentRow = 0;
 
         // Read each line of the file
         while (scanner.hasNextLine()) {
@@ -59,10 +84,10 @@ public class BuildingFileReader {
 
                     currentRow = Integer.parseInt(rowNumberStr);
                     if (currentRow < 1 || currentRow > Building.MAX_ROWS) {
-                        throw new Exception("<< INVALID ROW NUMBER >>");
+                        throw new InvalidBuildingException("<< INVALID ROW NUMBER >>");
                     }
 
-                } else if (currentRow >= 1 && currentRow <= Building.MAX_ROWS && line.startsWith("col.")) {
+                } else if (line.startsWith("col.")) {
 
                     // Extract the column number and die information
                     int equalsPos = line.indexOf('=');
@@ -81,55 +106,44 @@ public class BuildingFileReader {
                             String colNumberStr = colPart.substring(4).trim();
 
                             if (currentRow < 1 || currentRow > Building.MAX_ROWS) {
-                                throw new Exception("<< INVALID ROW NUMBER >>");
+                                throw new InvalidBuildingException("<< INVALID ROW NUMBER >>");
                             } else {
 
                                 int column = Integer.parseInt(colNumberStr);
-                                
+
                                 // Check if the column number is valid
+                                if (column < 1 || column > Building.MAX_COLS) {
+                                    throw new InvalidBuildingException("<< INVALID COLUMN NUMBER >>");
+                                }
+
+                                // Check if the value part is in the correct format
                                 if (valuePart.startsWith("\"") && valuePart.endsWith("\"")) {
-                                    
-                                    // Extract the die information
                                     String diceStr = valuePart.substring(1, valuePart.length() - 1);
                                     String[] diceArr = diceStr.split(" ");
 
+                                    // For each die in the list (from left to right = bottom to top)
                                     for (String dieCode : diceArr) {
-                                        
+                                        // Check if the die code is in the correct format
                                         if (dieCode.length() == 2) {
-                                            char materialChar = dieCode.charAt(0);
-                                            char faceChar = dieCode.charAt(1);
-
-                                            if (Character.isDigit(faceChar) && faceChar >= '1' && faceChar <= '6') {
-                                                int faceValue = Character.getNumericValue(faceChar);
-
-                                                if (materialChar == 'W' || materialChar == 'G' || materialChar == 'R'
-                                                        || materialChar == 'S') {
-
-                                                    Material material = null;
-
-                                                    // Determine the material based on the character
-                                                    if (materialChar == 'W') {
-                                                        material = Material.WOOD;
-                                                    } else if (materialChar == 'G') {
-                                                        material = Material.GLASS;
-                                                    } else if (materialChar == 'R') {
-                                                        material = Material.RECYCLED;
-                                                    } else if (materialChar == 'S') {
-                                                        material = Material.STONE;
-                                                    }
-
-                                                    // Add the die to the building
-                                                    Die die = new Die(material, faceValue);
-                                                    building.add(die, currentRow, column);
-                                                }
-                                            }
+                                            Die die = new Die(dieCode);
+                                            Space space = Space.from(Row.at(currentRow), Col.at(column));
+                                            building.add(die, space);
                                         }
                                     }
+
+                                } else {
+                                    logger.log("The value is incorrect format.");
                                 }
                             }
                         }
+                    } else {
+                        logger.log("The line do not contain equals sign.");
                     }
+                } else {
+                    logger.log("The line is not a column header.");
                 }
+            } else {
+                logger.log("The line is empty.");
             }
 
         }

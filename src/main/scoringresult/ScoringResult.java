@@ -9,6 +9,9 @@ import main.scorers.GlassScorer;
 import main.scorers.RecycledScorer;
 import main.scorers.StoneScorer;
 import main.scorers.WoodScorer;
+import main.space.Col;
+import main.space.Row;
+import main.space.Space;
 
 /**
  * ScoringResult Represents the result of scoring a building against a
@@ -229,8 +232,12 @@ public class ScoringResult {
         // Check each position in the blueprint
         for (int row = 0; row < Building.MAX_ROWS; row++) {
             for (int col = 0; col < Building.MAX_COLS; col++) {
+
+                // Get the space at this position
+                Space space = Space.from(Row.at(row + 1), Col.at(col + 1));
+
                 // Blueprint coordinates are 1-based
-                int blueprintHeight = blueprint.getHeight(row + 1, col + 1);
+                int blueprintHeight = blueprint.getHeight(space);
                 
                 // Building coordinates are 0-based
                 int buildingHeight = building.getHeight(row, col);
@@ -249,6 +256,9 @@ public class ScoringResult {
                     }
                 }
                 // If the blueprint has a 0 (empty or not specified), any height is allowed
+                /*else if (blueprintHeight == 0) {
+                    return true;
+                } */
             }
         }
         
@@ -279,8 +289,11 @@ public class ScoringResult {
         // Check for invalid placement against the blueprint
         for (int row = 0; row < Building.MAX_ROWS; row++) {
             for (int col = 0; col < Building.MAX_COLS; col++) {
+                // Get the space at this position
+                Space space = Space.from(Row.at(row + 1), Col.at(col + 1));
+
                 // Check if this is a prohibited space in the blueprint
-                if (blueprint.isProhibitedSpace(row + 1, col + 1)) {
+                if (blueprint.isProhibitedSpace(space)) {
                     // If there are dice here, it's an invalid placement
                     if (building.getHeight(row, col) > 0) {
                         violations.add(RuleViolation.INVALID_PLACEMENT);

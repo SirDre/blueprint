@@ -1,0 +1,15 @@
+Assignment 3: Changelog
+Significant changes (corrections, additions, deletions, etc.) to Assignment 3 go here. 
+
+2025-03-24
+Released Phase 3.
+Updated base marks.
+2025-03-22
+Released Phase 2.
+Released Phase 2's tests to the new a3-phase-x-tests repository.
+2025-03-21
+Fixed improper signature in Phase 1 instructions:
+getDie(space) should have been getDie(space, level)
+2025-03-16
+Made this changelog entry. Very meta.
+

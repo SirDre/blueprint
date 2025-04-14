@@ -66,14 +66,14 @@ public class BlueprintFileReader {
 
                 
         // Construct the blueprint from the lines
-        StringBuilder blueprintBuilder = new StringBuilder();
+        String blueprintString = "";
         for (int i = 0; i < Building.MAX_ROWS; i++) {
-            blueprintBuilder.append(lines.get(i));
+            blueprintString += lines.get(i);
             if (i < Building.MAX_ROWS - 1) {
-                blueprintBuilder.append("\n");
+                blueprintString += "\n";
             }
         }
         // Return the blueprint
-        return new Blueprint(blueprintBuilder.toString());
+        return new Blueprint(blueprintString);
     }
 }
