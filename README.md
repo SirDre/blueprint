@@ -3,13 +3,14 @@
 
 ## Memory Diagram:
 A representation of the classes: ([+] public [-] private [~] Emum):
-%% Main application classes
+    ###Main application classes
     class BlueprintsScoringApp {
         +run(): void
     }
     BlueprintsScoringApp --> ScoringResult
-
-    %% Core domain classes
+    
+    ### Core domain classes
+    
     class Blueprint {
         -String BLUEPRINT
         +isOpenSpace(Space): boolean
@@ -60,7 +61,7 @@ A representation of the classes: ([+] public [-] private [~] Emum):
         +getViolations(): ViolationList
     }
 
-    %% Enums
+    ### Enums
     class Material {
         <<enumeration>>
         WOOD
@@ -77,7 +78,7 @@ A representation of the classes: ([+] public [-] private [~] Emum):
         INVALID_PLACEMENT
     }
 
-    %% Position related classes
+    ### Position related classes
     class Position {
         <<abstract>>
         -int val
@@ -104,7 +105,7 @@ A representation of the classes: ([+] public [-] private [~] Emum):
         +colVal(): int
     }
 
-    %% Scorer classes
+    ### Scorer classes
     class GlassScorer {
         -Building building
         +score(): int
@@ -129,7 +130,7 @@ A representation of the classes: ([+] public [-] private [~] Emum):
         +static score(Building): int
     }
 
-    %% Result and violation classes
+    ### Result and violation classes
     class ScoringResult {
         -Blueprint blueprint
         -Building building
@@ -159,7 +160,7 @@ A representation of the classes: ([+] public [-] private [~] Emum):
         +toString(): String
     }
 
-    %% File I/O classes
+    ### File I/O classes
     class BlueprintFileReader {
         +static load(String): Blueprint
     }
@@ -174,7 +175,7 @@ A representation of the classes: ([+] public [-] private [~] Emum):
         +write(String): void
     }
 
-    %% Logging classes
+    ### Logging classes
     class Loggable {
         <<interface>>
         +log(String): void
@@ -186,7 +187,7 @@ A representation of the classes: ([+] public [-] private [~] Emum):
         +getMessages(): List~String~
     }
 
-    %% Exceptions
+    ### Exceptions
     class InvalidBuildingException {
     }
 
