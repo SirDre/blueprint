@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import main.building.Building;
 import main.building.Die;
 import main.building.Material;
+import main.space.Col;
+import main.space.Row;
+import main.space.Space;
 
 /**
  * WoodScorer -
@@ -75,9 +78,22 @@ public class WoodScorer {
                 
                 // Iterate through each die in the current stack
                 for (int level = 0; level < stackHeight; level++) {
+
+                    // Get the space at this position
+                    Space space = Space.from(Row.at(row + 1), Col.at(col + 1));
+
                     // Check if the current die is a wood die
-                    Die currentDie = building.getDie(row + 1, col + 1, level + 1);
+                    Die currentDie = building.getDie(space, level + 1);
+
+                    // Check if the current die is wood
                     if (currentDie != null && currentDie.getMaterial() == Material.WOOD) {
+                        
+                        // Get the space at this position
+                        Space spaceNorth = Space.from(Row.at(row), Col.at(col + 1));
+                        Space spaceSouth = Space.from(Row.at(row + 2), Col.at(col + 1));
+                        Space spaceWest = Space.from(Row.at(row + 1), Col.at(col));
+                        Space spaceEast = Space.from(Row.at(row + 1), Col.at(col + 2));
+
                         int adjacentCount = 0;
                         
                         // Check die above (if not at top of stack)
@@ -93,7 +109,7 @@ public class WoodScorer {
                         // Check adjacent positions (north, south, east, west)
                         // Check die to the north
                         if (row > 0) {
-                            Die northDie = building.getDie(row, col + 1, level + 1);
+                            Die northDie = building.getDie(spaceNorth, level + 1);
                             if (northDie != null) {
                                 adjacentCount++;
                             }
@@ -101,7 +117,7 @@ public class WoodScorer {
                         
                         // Check die to the south
                         if (row + 1 < Building.MAX_ROWS) {
-                            Die southDie = building.getDie(row + 2, col + 1, level + 1);
+                            Die southDie = building.getDie(spaceSouth, level + 1);
                             if (southDie != null) {
                                 adjacentCount++;
                             }
@@ -109,7 +125,7 @@ public class WoodScorer {
                         
                         // Check die to the west
                         if (col > 0) {
-                            Die westDie = building.getDie(row + 1, col, level + 1);
+                            Die westDie = building.getDie(spaceWest, level + 1);
                             if (westDie != null) {
                                 adjacentCount++;
                             }
@@ -117,7 +133,7 @@ public class WoodScorer {
                         
                         // Check die to the east
                         if (col + 1 < Building.MAX_COLS) {
-                            Die eastDie = building.getDie(row + 1, col + 2, level + 1);
+                            Die eastDie = building.getDie(spaceEast, level + 1);
                             if (eastDie != null) {
                                 adjacentCount++;
                             }

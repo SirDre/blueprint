@@ -3,6 +3,9 @@ package main.scorers;
 import main.building.Building;
 import main.building.Die;
 import main.building.Material;
+import main.space.Col;
+import main.space.Row;
+import main.space.Space;
 
 /**
  * StoneScorer 
@@ -63,8 +66,15 @@ public class StoneScorer {
             for (int col = 1; col <= Building.MAX_COLS; col++) {
                 // Check each level at this position
                 for (int level = 1; level <= 6; level++) { // Maximum of 6 dice in a stack
-                    Die die = building.getDie(row, col, level);
+                   
+                    // Get the space at this position
+                    Space space = Space.from(Row.at(row), Col.at(col));
+                    // Get the die at this position and level
+                    Die die = building.getDie(space, level);
+
+                    // Check if the die is stone
                     if (die != null && die.getMaterial() == Material.STONE) {
+                        
                         // Calculate points based on level
                         int points;
                         if (level >= 4) {

@@ -3,15 +3,19 @@ package main.building;
 import java.util.ArrayList;
 
 import main.blueprint.Blueprint;
+import main.exceptions.runtime.InvalidLevelException;
 import main.scorers.GlassScorer;
 import main.scorers.RecycledScorer;
 import main.scorers.StoneScorer;
 import main.scorers.WoodScorer;
 import main.violations.RuleViolation;
 import main.violations.ViolationList;
+import main.space.Col;
+import main.space.Row;
+import main.space.Space;
 
 /**
- * Building Class - 
+ * Building Class -
  * Building Represents a building in the game. A building is
  * made up of 3 rows and 2 columns of DiceStacks. The building can be checked
  * for validity and rule violations.
@@ -39,13 +43,14 @@ public class Building {
         building = new DiceStack[MAX_ROWS][MAX_COLS];
         for (int row = 0; row < MAX_ROWS; row++) {
             for (int col = 0; col < MAX_COLS; col++) {
+
                 building[row][col] = new DiceStack();
             }
         }
-        height = 0;
-        numberOfDice = 0;
-        isValid = false;
-        maxStack = 4;
+        height = this.getHeight();
+        numberOfDice = this.getNumDice();
+        isValid = this.isValid();
+        maxStack = this.getHeight();
         buildingRuleViolations = new ViolationList();
     }
 
@@ -68,34 +73,32 @@ public class Building {
         }
 
         // Copy each die manually to ensure deep copying
-        for (int row = 1; row <= MAX_ROWS; row++) {
-            for (int col = 1; col <= MAX_COLS; col++) {
+        for (int row = 0; row < MAX_ROWS; row++) {
+            for (int col = 0; col < MAX_COLS; col++) {
                 // Get the height of this stack in the source building
-                int stackHeight = buildings.getHeight(row - 1, col - 1);
+                int stackHeight = buildings.getHeight(row, col);
 
                 // Copy each die in the stack
-                for (int level = 1; level <= stackHeight; level++) {
+                for (int level = 0; level < stackHeight; level++) {
                     // Get the die from the source building
-                    Die die = buildings.getDie(row, col, level);
+                    // Convert from 0-based internal to 1-based external indices for Space
+                    Space space = Space.from(Row.at(row + 1), Col.at(col + 1));
+                    // Also convert level from 0-based to 1-based for getDie
+                    Die die = buildings.getDie(space, level + 1);
 
-                    // Create a deep copy of the die
+                    // Create a deep copy of the die and add it to the stack
                     if (die != null) {
-                        Die newDie = new Die(die);
-
-                        // Add the copy to our building
-                        // Subtract 1 from row and col because add method uses 1-based indices
-                        // but we're already using 1-based indices in our loop
-                        add(newDie, row, col);
+                        building[row][col].add(new Die(die));
                     }
                 }
             }
         }
 
         // Copy primitive fields
-        height = buildings.height;
-        isValid = buildings.isValid;
-        numberOfDice = buildings.numberOfDice;
-        maxStack = buildings.maxStack;
+        height = buildings.getHeight();
+        isValid = buildings.isValid();
+        numberOfDice = buildings.getNumDice();
+        maxStack = buildings.getHeight(); // Copy the height of the tallest stack
 
         // Create a new ViolationList (deep copy)
         buildingRuleViolations = new ViolationList(buildings.buildingRuleViolations);
@@ -105,11 +108,14 @@ public class Building {
      * add a die to the stack at the specified position in the building. Updates
      * building properties like height and number of dice.
      * 
-     * @param die    the die to add
-     * @param row    the row position (1-based, 1-3)
-     * @param column the column position (1-based, 1-2)
+     * @param die   the die to add
+     * @param space the space position where to add the die
      */
-    public void add(Die die, int row, int column) {
+    public void add(Die die, Space space) {
+        // Extract row and column from Space
+        int row = space.rowVal();
+        int column = space.colVal();
+
         // Convert to 0-based indices for internal use
         int adjustedRow = row - 1;
         int adjustedColumn = column - 1;
@@ -131,27 +137,31 @@ public class Building {
     }
 
     /**
+     * add(DiceStack, Space) -
      * add a dice stack to a set position in the building. update building
      * properties eg position.
      * 
      * @param diceStack the stack of dice to add
-     * @param row       the row position (0-2)
-     * @param column    the column position (0-1)
+     * @param space     the space position where to add the dice stack (1-based
+     *                  indices)
      */
-    public void add(DiceStack diceStack, int row, int column) {
-        // validate indices
+    public void add(DiceStack diceStack, Space space) {
+        // Extract row and column from Space
+        int row = space.rowVal() - 1; // Convert to 0-based index
+        int column = space.colVal() - 1; // Convert to 0-based index
+
+        // Validate indices
         if (row < 0 || row >= MAX_ROWS || column < 0 || column >= MAX_COLS) {
-            return; // invalid position
+            return; // Invalid position
         }
 
-        // replace the stack at the position
-        building[row][column] = new DiceStack(diceStack);
+        // Get all dice from the new stack
+        ArrayList<Die> diceToAdd = diceStack.getDice();
 
-        numberOfDice = 0;
-        for (int i = 0; i < MAX_ROWS; i++) {
-            for (int j = 0; j < MAX_COLS; j++) {
-                numberOfDice += building[i][j].getHeight();
-            }
+        // Add each die from the new stack on top of the existing stack
+        for (Die die : diceToAdd) {
+            // We need to pass the original Space object as it expects 1-based indices
+            add(die, space);
         }
     }
 
@@ -178,47 +188,56 @@ public class Building {
     }
 
     /**
-     * getDie(int, int, int) - get a set die from the building at set position.
+     * getDie(Space, int) - get a die from the building at set position.
      * 
-     * @param row    the row position (1-3)
-     * @param column the column position (1-2)
-     * @param level  the height level of the die in the stack (1-based)
+     * @param space the space position of the die
+     * @param level the height level of the die in the stack (1-based)
      * @return the die at the set position, or null if not found
      */
-    public Die getDie(int row, int column, int level) {
-        // Convert to 0-based indices for internal use
-        int adjustedRow = row - 1; // Convert to 0-based index
-        int adjustedColumn = column - 1; // Convert to 0-based index
-        int adjustedLevel = level - 1; // Convert to 0-based index
-
-        // Check if index is valid
-        if (adjustedLevel < 0 || adjustedLevel >= height) {
-            return null;
+    public Die getDie(Space space, int level) throws InvalidLevelException {
+        // First, check if level is valid (must be at least 1)
+        if (level <= 0) {
+            throw new InvalidLevelException(String.format("No die at level %d at [%d,%d].",
+                    level, space.rowVal(), space.colVal()));
         }
 
+        // Extract row and column from Space
+        int row = space.rowVal();
+        int column = space.colVal();
+
+        // Convert to 0-based indices for internal use
+        int adjustedRow = row - 1;
+        int adjustedColumn = column - 1;
+        // int adjustedLevel = level; // - 1; // Convert to 0-based index
+
         // Validate indices
-        if (adjustedRow < 0 || adjustedRow >= MAX_ROWS || adjustedColumn < 0 || adjustedColumn >= MAX_COLS
-                || adjustedLevel < 0) {
+        if (adjustedRow < 0 || adjustedRow >= MAX_ROWS || adjustedColumn < 0 || adjustedColumn >= MAX_COLS) {
             return null; // Invalid position
         }
 
         DiceStack stack = building[adjustedRow][adjustedColumn]; // get the stack at the position
 
-        if (adjustedLevel >= stack.getHeight()) {
-            return null;
+        // Check if the requested level exceeds stack height
+        if (level > stack.getHeight()) {
+            throw new InvalidLevelException(String.format("No die at level %d at [%d,%d].",
+                    level, row, column));
         }
 
-        return stack.getDie(adjustedLevel);
+        return stack.getDie(level);
     }
 
     /**
+     * getStack(Space)
      * get the dice stack at the specified position.
      * 
-     * @param row    the row position (0-2)
-     * @param column the column position (0-1)
+     * @param space the space position to get the stack from
      * @return the dice stack at the position, or null if position is invalid
      */
-    public DiceStack getStack(int row, int column) {
+    public DiceStack getStack(Space space) {
+        // Extract row and column from Space
+        int row = space.rowVal() - 1; // Convert to 0-based index
+        int column = space.colVal() - 1; // Convert to 0-based index
+
         if (row < 0 || row >= MAX_ROWS || column < 0 || column >= MAX_COLS) {
             return null;
         }
@@ -376,8 +395,8 @@ public class Building {
 
                 DiceStack stack = building[row][col]; // current stack
 
-                for (int level = 0; level < stack.getHeight(); level++) {
-                    Die die = stack.getDie(level); // get the die at the current level
+                for (int index = 0; index < stack.getHeight(); index++) {
+                    Die die = stack.getDie((index + 1)); // get the die at the current level
                     if (die.getMaterial() == material) { // check if the die is of the specified material
                         dice.add(die); // add the die to the list
                     }
@@ -392,37 +411,57 @@ public class Building {
      * Get a list of all dice at a specific level
      * 
      * @param material the material type to filter by
-     * 
      * @param level    the level to retrieve dice from (0-based)
-     * 
      * @return an ArrayList containing all dice of the specified material at the
      *         specified level
      */
     public ArrayList<Die> allOnLevel(Material material, int level) {
+        // Create a new ArrayList to hold the dice matching the criteria
         ArrayList<Die> dice = new ArrayList<>();
 
-        if (level < 0 || level >= height) {
-            return dice; // empty list for invalid level
+        // Check if level is valid
+        if (level <= 0) {
+            throw new InvalidLevelException(String.format("Building has no die at level %d.", level));
         }
 
+        // Convert the externally provided 1-based level to our internal 0-based
+        // indexing
+        // int adjustedLevel = level - 1;
+
+        // Get the current height of the tallest stack in the building
+        int currentHeight = getHeight();
+
+        // Check if the requested level exceeds the building's height
+        if (level > currentHeight) {
+            throw new InvalidLevelException(String.format("Building has no die at level %d.", level));
+        }
+
+        // Iterate through each position in the building grid
         for (int row = 0; row < MAX_ROWS; row++) {
             for (int col = 0; col < MAX_COLS; col++) {
 
-                DiceStack stack = building[row][col]; // current stack
+                DiceStack stack = building[row][col]; // Get the DiceStack position
 
+                // Check if the adjusted level is within the height of this specific stack
                 if (level < stack.getHeight()) {
+                    // Get the die at the specified level in this stack
                     Die die = stack.getDie(level);
+
+                    // Check if the die's material matches
                     if (die.getMaterial() == material) {
+                        // If it matches, add it to the list
                         dice.add(die);
                     }
                 }
             }
         }
 
+        // Return the list of matching dice
         return dice;
     }
 
     /**
+     * allAdjacentTo(Material) -
      * Get a list of all dice adjacent to any die of the specified material. Dice
      * are adjacent if they share a face with another die.
      * 
@@ -436,7 +475,6 @@ public class Building {
         // for each die of the specified material, find its adjacent dice
         for (int row = 0; row < MAX_ROWS; row++) {
             for (int col = 0; col < MAX_COLS; col++) {
-
                 DiceStack stack = building[row][col]; // current stack
 
                 for (int level = 0; level < stack.getHeight(); level++) {
@@ -445,8 +483,8 @@ public class Building {
                     // if this die is of the material we're looking for
                     if (currentDie.getMaterial() == material) {
                         // Check die above (if not at top of stack)
-                        if (level + 1 < building[row][col].getHeight()) {
-                            Die aboveDie = building[row][col].getDie(level + 1); // get the die above
+                        if (level + 1 < stack.getHeight()) {
+                            Die aboveDie = stack.getDie(level + 1); // get the die above
                             if (!adjacentDice.contains(aboveDie)) {
                                 adjacentDice.add(aboveDie); // add the die to the list
                             }
@@ -454,13 +492,15 @@ public class Building {
 
                         // Check die below (if not at bottom of stack)
                         if (level > 0) {
-                            Die belowDie = building[row][col].getDie(level - 1);
+                            Die belowDie = stack.getDie(level - 1);
                             if (!adjacentDice.contains(belowDie)) {
                                 adjacentDice.add(belowDie);
                             }
                         }
 
                         // Check adjacent positions (north, south, east, west)
+                        // Keep in mind we're working with 0-based indices internally
+
                         // North (row - 1, col)
                         if (row > 0 && level < building[row - 1][col].getHeight()) {
                             Die northDie = building[row - 1][col].getDie(level);
@@ -506,13 +546,19 @@ public class Building {
      * This method is used to get the material of a die at a specific position. This
      * is useful for scoring the building.
      * 
-     * @param row    The row position (0-2)
-     * @param column The column position (0-1)
-     * @param level  The height level of the die in the stack (0-based)
+     * @param row    The row position (1-3)
+     * @param column The column position (1-2)
+     * @param level  The height level of the die in the stack (1-based)
      * @return The material of the die, or null if no die at the position
      */
     public Material getMaterial(int row, int column, int level) {
-        Die die = getDie(row, column, level);
+        // Create a space for the die (Space expects 1-based indices)
+        Space space = Space.from(Row.at(row), Col.at(column));
+
+        // Get the die (level is already 1-based)
+        Die die = getDie(space, level);
+
+        // Return the material or null
         if (die != null) {
             return die.getMaterial();
         } else {
@@ -538,19 +584,30 @@ public class Building {
     }
 
     /**
-     * getFaceValue Die reference - Mostly because most of the methods in the
+     * getFace -
+     * Mostly because most of the methods in the
      * building class are about getting information about the dice in the building.
-     * This method is used get the face value of a die at the specified position..
+     * This method is used get the face value of a die at the specified position.
      * This is useful for scoring the building.
      * 
-     * @param row    The row position (0-2)
-     * @param column The column position (0-1)
-     * @param level  The height level of the die in the stack (0-based)
+     * @param row    The row position (1-3)
+     * @param column The column position (1-2)
+     * @param level  The height level of the die in the stack (1-based)
      * @return The face value of the die, or 0 if no die at the position
      */
     public int getFace(int row, int column, int level) {
-        Die die = getDie(row, column, level);
-        return die != null ? die.getFace() : 0;
+        // Create a space for the die (Space expects 1-based indices)
+        Space space = Space.from(Row.at(row), Col.at(column));
+
+        // Get the die (level is already 1-based)
+        Die die = getDie(space, level);
+
+        // Return the face value or 0
+        if (die != null) {
+            return die.getFace();
+        } else {
+            return 0;
+        }
     }
 
     /**
@@ -569,8 +626,12 @@ public class Building {
         // Check each position in the blueprint
         for (int row = 1; row <= MAX_ROWS; row++) {
             for (int col = 1; col <= MAX_COLS; col++) {
+
+                // Create a space for the die
+                Space space = Space.from(Row.at(row), Col.at(col));
+
                 // Get the expected height from the blueprint (1-based indices)
-                int expectedHeight = blueprint.getHeight(row, col);
+                int expectedHeight = blueprint.getHeight(space);
 
                 // Get the actual stack height (0-based indices, need to convert)
                 int actualHeight = getHeight(row - 1, col - 1);

@@ -3,6 +3,9 @@ package main.scorers;
 import main.building.Building;
 import main.building.Die;
 import main.building.Material;
+import main.space.Col;
+import main.space.Row;
+import main.space.Space;
 import main.violations.ViolationList;
 
 public class GlassScorer {
@@ -65,7 +68,11 @@ public class GlassScorer {
             for (int col = 0; col < Building.MAX_COLS; col++) {
                 // Check each possible level (max 6 dice stacked)
                 for (int level = 0; level <= 6; level++) {
-                    Die die = building.getDie(row + 1, col + 1, level + 1);
+                    // Get the space at this position
+                    Space space = Space.from(Row.at(row + 1), Col.at(col + 1));
+                    // Get the die at this position and level
+                    Die die = building.getDie(space, level + 1); // Get the die at this position
+                    // Check if the die is clear glass
                     if (die != null && die.getMaterial() == Material.GLASS) {
                         // Add the face value to the score
                         glassScore += die.getFace();

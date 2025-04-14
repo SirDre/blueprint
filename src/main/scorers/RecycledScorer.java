@@ -3,6 +3,9 @@ package main.scorers;
 import main.building.Building;
 import main.building.Die;
 import main.building.Material;
+import main.space.Col;
+import main.space.Row;
+import main.space.Space;
 import main.violations.ViolationList;
 
 /**
@@ -93,7 +96,11 @@ public class RecycledScorer {
             for (int col = 1; col <= Building.MAX_COLS; col++) {
                 // Check each possible level (max 6 dice stacked)
                 for (int level = 1; level <= 6; level++) {
-                    Die die = building.getDie(row, col, level);
+                  
+                    // Get the space at this position
+                    Space space = Space.from(Row.at(row), Col.at(col));
+
+                    Die die = building.getDie(space, level);
                     if (die != null && die.getMaterial() == Material.RECYCLED) {
                         count++;
                     }

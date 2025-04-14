@@ -1,19 +1,28 @@
 package main.blueprint;
 
+import main.exceptions.runtime.InvalidBlueprintTemplateException;
+import main.space.Space;
+
 /**
-* Blueprint -
-* Defines a building in the game Blueprints.
-* A blueprint defines a 3x2 grid that describes where dice should be positioned 
-* and the target heights for each position. each space on the blueprint can either 
-* have a target height (1, 2, or 3) indicating a legal placement space and desired 
-* stack height or be marked with a prohibited (X) where dice cannot be placed.
-* The blueprints for building construction within the game should be scored as a 6-point bonus 
-* if the building perfectly matches the blueprint. When represented as a string, each row of 
-* this blueprint is separated by a newline character; 
-* e.g., "`1X\n21\n3X`" means "height 1 in row 1 column 1, height 2 in row 2 column 1, and <...>".
-* height 3 in row 3 column 1, height 1 in row 2 column 2, and no spaces in row 1 column 2 plus 
-* row 3 column 2.
-*/
+ * Blueprint -
+ * Defines a building in the game Blueprints.
+ * A blueprint defines a 3x2 grid that describes where dice should be positioned
+ * and the target heights for each position. each space on the blueprint can
+ * either
+ * have a target height (1, 2, or 3) indicating a legal placement space and
+ * desired
+ * stack height or be marked with a prohibited (X) where dice cannot be placed.
+ * The blueprints for building construction within the game should be scored as
+ * a 6-point bonus
+ * if the building perfectly matches the blueprint. When represented as a
+ * string, each row of
+ * this blueprint is separated by a newline character;
+ * e.g., "`1X\n21\n3X`" means "height 1 in row 1 column 1, height 2 in row 2
+ * column 1, and <...>".
+ * height 3 in row 3 column 1, height 1 in row 2 column 2, and no spaces in row
+ * 1 column 2 plus
+ * row 3 column 2.
+ */
 public class Blueprint {
 
     /**
@@ -37,19 +46,44 @@ public class Blueprint {
      *                  loaded from a file.
      */
     public Blueprint(String blueprint) {
+        // Store the original blueprint
         this.BLUEPRINT = blueprint;
+        
+        // Skip validation if blueprint is empty
+        if (blueprint == null || blueprint.isEmpty()) {
+            throw new InvalidBlueprintTemplateException("Invalid blueprint template used.");
+        }
+        
+        // Split the blueprint into rows
+        String[] rows;
+        if (blueprint.contains("\n")) {
+            rows = blueprint.split("\n");
+        } else {
+            rows = blueprint.split(" ");
+        }
+        
+        // Validate each character in the blueprint
+        for (String row : rows) {
+            for (char c : row.toCharArray()) {
+                if (c != '1' && c != '2' && c != '3' && c != 'X') {
+                    throw new InvalidBlueprintTemplateException("Invalid blueprint template used.");        
+                }
+            }
+        }
     }
 
     /**
      * Checks if the specified position on the blueprint is an open space where dice
      * can be placed.
      *
-     * @param row    The row index of the position to check (1-3)
-     * @param column The column index of the position to check (1-2)
+     * @param space The Space to check
      * @return true if this position has a valid height target (1, 2, or 3) and is
      *         therefore a legal placement space
      */
-    public boolean isOpenSpace(int row, int column) {
+    public boolean isOpenSpace(Space space) {
+        int row = space.rowVal();
+        int column = space.colVal();
+
         // Check if the requested position is within bounds
         if (row < 1 || row > 3 || column < 1 || column > 2) {
             return false;
@@ -77,21 +111,24 @@ public class Blueprint {
         }
 
         // Get the character at the specified position
-        char space = currentRow.charAt(column - 1);
+        char spaceChar = currentRow.charAt(column - 1);
 
         // A space is open if it has a valid height target (1, 2, or 3)
-        return space >= '1' && space <= '3';
+        return spaceChar >= '1' && spaceChar <= '3';
     }
 
     /**
-     * isProhibitedSpace(int, int) - Checks if the specified position on the
-     * blueprint is a prohibited space where dice cannot be placed (marked with 'X')
+     * isProhibitedSpace(Space) -
+     * Checks if the specified position on the blueprint is a prohibited space
+     * where dice cannot be placed (marked with 'X')
      *
-     * @param row    The row index of the position to check (1-3)
-     * @param column The column index of the position to check (1-2)
+     * @param space The Space to check
      * @return true if this position is marked as prohibited (X)
      */
-    public boolean isProhibitedSpace(int row, int column) {
+    public boolean isProhibitedSpace(Space space) {
+        int row = space.rowVal();
+        int column = space.colVal();
+
         // Check if the requested position is within bounds
         if (row < 1 || row > 3 || column < 1 || column > 2) {
             return false;
@@ -119,21 +156,23 @@ public class Blueprint {
         }
 
         // Get the character at the specified position
-        char space = currentRow.charAt(column - 1);
+        char spaceChar = currentRow.charAt(column - 1);
 
         // A space is prohibited if it is marked with 'X'
-        return space == 'X';
+        return spaceChar == 'X';
     }
 
     /**
      * Returns the target height at the specified position on the blueprint.
      * 
-     * @param row    The row index of the position (1-3)
-     * @param column The column index of the position (1-2)
+     * @param space The Space to check
      * @return The target height (1, 2, or 3) at the given position, or 0 if the
      *         position is prohibited or not a valid height target
      */
-    public int heightTargetAt(int row, int column) {
+    public int heightTargetAt(Space space) {
+        int row = space.rowVal();
+        int column = space.colVal();
+
         // Check if the requested position is within bounds
         if (row < 1 || row > 3 || column < 1 || column > 2) {
             return 0;
@@ -172,26 +211,27 @@ public class Blueprint {
     }
 
     /**
-     * getHeight(int, int) - Returns the target height at the specified position on
+     * getHeight(Space) - 
+     * Returns the target height at the specified position on
      * the blueprint. This is an alias for heightTargetAt to maintain compatibility
      * with the Building class.
      * 
-     * @param row    The row index of the position (1-3)
-     * @param column The column index of the position (1-2)
+     * @param space The Space to check
      * @return The target height (1, 2, or 3) at the given position, or -1 if the
      *         position is a prohibited space, or 0 if out of bounds
      */
-    public int getHeight(int row, int column) {
+    public int getHeight(Space space) {
         // Check if this is a prohibited space
-        if (isProhibitedSpace(row, column)) {
+        if (isProhibitedSpace(space)) {
             return -1; // Indicates a prohibited space
         }
 
         // return the height target or 0
-        return heightTargetAt(row, column);
+        return heightTargetAt(space);
     }
 
     /**
+     * toString() -
      * Returns the string representation of this blueprint. The format consists of
      * the 3 rows separated by newline characters.
      * 

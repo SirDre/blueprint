@@ -51,6 +51,9 @@ public class BlueprintFileReader {
             }
         }
 
+        // Close the scanner
+        scanner.close();
+
         // Check if the blueprint is empty or has less than 3 lines
         if (lines.isEmpty()) {
             throw new Exception("<< EMPTY BLUEPRINT >>");
@@ -61,18 +64,16 @@ public class BlueprintFileReader {
         }
 
 
-        // Close the scanner
-        scanner.close();
                 
         // Construct the blueprint from the lines
-        StringBuilder blueprintBuilder = new StringBuilder();
+        String blueprintString = "";
         for (int i = 0; i < Building.MAX_ROWS; i++) {
-            blueprintBuilder.append(lines.get(i));
+            blueprintString += lines.get(i);
             if (i < Building.MAX_ROWS - 1) {
-                blueprintBuilder.append("\n");
+                blueprintString += "\n";
             }
         }
         // Return the blueprint
-        return new Blueprint(blueprintBuilder.toString());
+        return new Blueprint(blueprintString);
     }
 }
