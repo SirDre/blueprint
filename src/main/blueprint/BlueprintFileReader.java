@@ -51,9 +51,6 @@ public class BlueprintFileReader {
             }
         }
 
-        // Close the scanner
-        scanner.close();
-
         // Check if the blueprint is empty or has less than 3 lines
         if (lines.isEmpty()) {
             throw new Exception("<< EMPTY BLUEPRINT >>");
@@ -64,6 +61,8 @@ public class BlueprintFileReader {
         }
 
 
+        // Close the scanner
+        scanner.close();
                 
         // Construct the blueprint from the lines
         StringBuilder blueprintBuilder = new StringBuilder();

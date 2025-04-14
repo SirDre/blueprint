@@ -37,16 +37,21 @@ public class Die {
             char faceChar = die.charAt(1);
             
             // Parse material
-            if (materialChar == 'W') {
-                this.material = Material.WOOD;
-            } else if (materialChar == 'R') {
-                this.material = Material.RECYCLED;
-            } else if (materialChar == 'S') {
-                this.material = Material.STONE;
-            } else if (materialChar == 'G') {
-                this.material = Material.GLASS;
-            } else {
-                this.material = Material.WOOD; // Default to WOOD if unrecognized
+            switch (materialChar) {
+                case 'W':
+                    this.material = Material.WOOD;
+                    break;
+                case 'R':
+                    this.material = Material.RECYCLED;
+                    break;
+                case 'S':
+                    this.material = Material.STONE;
+                    break;
+                case 'G':
+                    this.material = Material.GLASS;
+                    break;
+                default:
+                    this.material = Material.WOOD; // Default to WOOD if unrecognized
             }
             
             // Parse face value

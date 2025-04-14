@@ -46,12 +46,7 @@ public class DiceStack {
         // copy each die from the original stack
         for (int i = 0; i < diceStack.dieStackArrayList.size(); i++) {
             Die die = diceStack.dieStackArrayList.get(i);
-
-     
-            if (die != null) {
-                this.dieStackArrayList.add(new Die(die)); // deep copy
-                 
-            } 
+            this.dieStackArrayList.add(new Die(die));
         }
         // copy the height and violation list
         this.violationList = new ViolationList(diceStack.violationList);

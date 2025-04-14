@@ -85,16 +85,12 @@ public class BuildingFileReader {
                             } else {
 
                                 int column = Integer.parseInt(colNumberStr);
-                                
-                                // Check if the column number is valid
+
                                 if (valuePart.startsWith("\"") && valuePart.endsWith("\"")) {
-                                    
-                                    // Extract the die information
                                     String diceStr = valuePart.substring(1, valuePart.length() - 1);
                                     String[] diceArr = diceStr.split(" ");
 
                                     for (String dieCode : diceArr) {
-                                        
                                         if (dieCode.length() == 2) {
                                             char materialChar = dieCode.charAt(0);
                                             char faceChar = dieCode.charAt(1);

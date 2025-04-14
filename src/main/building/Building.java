@@ -41,8 +41,7 @@ public class Building {
             for (int col = 0; col < MAX_COLS; col++) {
                 building[row][col] = new DiceStack();
             }
-        }     
-
+        }
         height = 0;
         numberOfDice = 0;
         isValid = false;
@@ -58,7 +57,6 @@ public class Building {
      * @param buildings the building to copy
      */
     public Building(Building buildings) {
-        
         // Initialize the 2D array of DiceStacks
         building = new DiceStack[MAX_ROWS][MAX_COLS];
 
@@ -70,19 +68,24 @@ public class Building {
         }
 
         // Copy each die manually to ensure deep copying
-        for (int row = 0; row <= MAX_ROWS; row++) {
-            for (int col = 0; col <= MAX_COLS; col++) {
+        for (int row = 1; row <= MAX_ROWS; row++) {
+            for (int col = 1; col <= MAX_COLS; col++) {
                 // Get the height of this stack in the source building
-                int stackHeight = buildings.getHeight(row, col);
+                int stackHeight = buildings.getHeight(row - 1, col - 1);
 
                 // Copy each die in the stack
-                for (int level = 0; level <= stackHeight; level++) {
+                for (int level = 1; level <= stackHeight; level++) {
                     // Get the die from the source building
                     Die die = buildings.getDie(row, col, level);
 
-                    // Create a deep copy of the die and add it to the stack
+                    // Create a deep copy of the die
                     if (die != null) {
-                        building[1][0].add(die); 
+                        Die newDie = new Die(die);
+
+                        // Add the copy to our building
+                        // Subtract 1 from row and col because add method uses 1-based indices
+                        // but we're already using 1-based indices in our loop
+                        add(newDie, row, col);
                     }
                 }
             }
@@ -605,52 +608,75 @@ public class Building {
         if (isEmpty()) {
             return "<< EMPTY BUILDING >>";
         }
-    
-        String result = "";
-        int maxStack = getHeight();
-    
-        // Top row (row 0)
-        result += appendRow(0, maxStack);
-        result += "==+==\n";
-        
-        // Middle row (row 1)
-        result += appendRow(1, maxStack);
-        result += "==+==\n";
-        
-        // Bottom row (row 2)
-        result += appendRow(2, maxStack);
-        
+
+        StringBuilder result = new StringBuilder();
+
+        // Row 2 (top section - 3 lines)
+        appendLines(result, 0);
+
+        // Section divider
+        result.append("==+==\n");
+
+        // Row 1 (middle section - 3 lines)
+        appendLines(result, 1);
+
+        // Section divider
+        result.append("==+==\n");
+
+        // Row 0 (bottom section - 3 lines)
+        appendLines(result, 2);
+
         // Remove trailing newline if exists
-        if (result.endsWith("\n")) {
-            result = result.substring(0, result.length() - 1);
+        if (result.length() > 0 && result.charAt(result.length() - 1) == '\n') {
+            result.deleteCharAt(result.length() - 1); // remove the last newline
         }
-    
-        return result;
+
+        return result.toString();
     }
-    
-    private String appendRow(int row, int maxHeight) {
-        String result = "";
+
+    /**
+     * appendLines(StringBuilder, int) - The building is represented as three
+     * sections, each consisting of three/four lines. Each section represents a row
+     * of the building, with two columns for the left and right stacks.
+     *
+     * Returns a string representation of the building, formatted as in the original
+     * file.
+     * 
+     * @param result The StringBuilder to append to
+     * @param row    The row to append
+     */
+    private void appendLines(StringBuilder result, int row) {
+        // Get dice stacks for this row
         DiceStack leftStack = building[row][0];
         DiceStack rightStack = building[row][1];
+
+        // Get dice from each stack
         ArrayList<Die> leftDice = leftStack.getDice();
         ArrayList<Die> rightDice = rightStack.getDice();
-    
-        for (int i = maxHeight - 1; i >= 0; i--) {
+
+        maxStack = getHeight(); // get the height of the tallest stack
+
+        for (int i = maxStack - 1; i >= 0; i--) {
             String leftCell = "--";
             String rightCell = "--";
-    
-            if (i < leftDice.size()) {
-                leftCell = leftDice.get(i).toString();
+
+            // Calculate the index in the dice list
+            // We need to access dice from bottom to top
+            int leftIndex = i;
+            int rightIndex = i;
+
+            // If there's a die at this position, get its string representation
+            if (leftIndex >= 0 && leftIndex < leftDice.size()) {
+                leftCell = leftDice.get(leftIndex).toString();
             }
-    
-            if (i < rightDice.size()) {
-                rightCell = rightDice.get(i).toString();
+
+            if (rightIndex >= 0 && rightIndex < rightDice.size()) {
+                rightCell = rightDice.get(rightIndex).toString();
             }
-    
-            result += leftCell + "|" + rightCell + "\n";
+
+            // Append the formatted line
+            result.append(leftCell).append("|").append(rightCell).append("\n");
         }
-        
-        return result;
     }
 
 }
