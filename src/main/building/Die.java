@@ -26,8 +26,8 @@ import main.exceptions.runtime.InvalidDieMaterialException;
  */
 public class Die {
 
-    private final Material material; // A final Material field to hold this Die's material.
-    private final int face; // field to hold the number on the top of the die - its face.
+    private Material material; // A final Material field to hold this Die's material.
+    private int face; // field to hold the number on the top of the die - its face.
 
     /**
      * Default Constructor

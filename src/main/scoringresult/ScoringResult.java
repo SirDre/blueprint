@@ -2,7 +2,7 @@ package main.scoringresult;
 
 import main.blueprint.Blueprint;
 import main.building.Building;
-import main.building.Material;
+import main.exceptions.checked.InvalidPlacementException;
 import main.violations.RuleViolation;
 import main.violations.ViolationList;
 import main.scorers.GlassScorer;
@@ -69,17 +69,21 @@ public class ScoringResult {
      * 
      * @param blueprint the blueprint to score against
      * @param building  the building to score
+     * @throws InvalidPlacementException if the building has stacks on prohibited spaces
      */
-    public ScoringResult(Blueprint blueprint, Building building) {
+    public ScoringResult(Blueprint blueprint, Building building) throws InvalidPlacementException {
         this.blueprint = blueprint;
         this.building = building;
         this.violations = new ViolationList();
 
+        // First check for invalid placement - this must be done before other checks
+        checkInvalidPlacement();
+
         // Check for rule violations in the building
         checkViolations();
 
-        // If there are violations, all scores should be zero
-        if (violations.hasViolations()) {
+        // If there are violations or if the building is empty, all scores should be zero
+        if (violations.hasViolations() || building.isEmpty()) {
             glassScore = 0;
             recycledScore = 0;
             stoneScore = 0;
@@ -88,16 +92,34 @@ public class ScoringResult {
             totalScore = 0;
         } else {
             // Calculate scores for each material type
-            getGlassScore();
-            getRecycledScore();
-            getStoneScore();
-            getWoodScore();
+            calculateAllScores();
+        }
+    }
+
+    /**
+     * Helper method to calculate all scores
+     */
+    private void calculateAllScores() {
+        try {
+            // Calculate scores for each material type
+            glassScore = getGlassScore();
+            recycledScore = getRecycledScore();
+            stoneScore = getStoneScore();
+            woodScore = getWoodScore();
             
             // Calculate blueprint bonus
-            getBonusScore();
+            bonusScore = getBonusScore();
             
             // Calculate total score
-            getTotalScore();
+            totalScore = glassScore + recycledScore + stoneScore + woodScore + bonusScore;
+        } catch (Exception e) {
+            // If any exception occurs during calculation, set all scores to zero
+            glassScore = 0;
+            recycledScore = 0;
+            stoneScore = 0;
+            woodScore = 0;
+            bonusScore = 0;
+            totalScore = 0;
         }
     }
 
@@ -135,13 +157,22 @@ public class ScoringResult {
      * @return the glass score
      */
     public int getGlassScore() {
-        if (violations.hasViolations()) {
-            glassScore = 0;
+        // Return cached value if already calculated
+        if (glassScore > 0) {
+            return glassScore;
+        }
+        
+        // Return 0 if there are violations or the building is empty
+        if (violations.hasViolations() || building.isEmpty()) {
             return 0;
         }
-        GlassScorer scorer = new GlassScorer(building);
-        glassScore = scorer.score();
-        return glassScore;
+        
+        try {
+            GlassScorer scorer = new GlassScorer(building);
+            return scorer.score();
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     /**
@@ -152,13 +183,22 @@ public class ScoringResult {
      * @return the recycled score
      */
     public int getRecycledScore() {
-        if (violations.hasViolations()) {
-            recycledScore = 0;
+        // Return cached value if already calculated
+        if (recycledScore > 0) {
+            return recycledScore;
+        }
+        
+        // Return 0 if there are violations or the building is empty
+        if (violations.hasViolations() || building.isEmpty()) {
             return 0;
         }
-        RecycledScorer scorer = new RecycledScorer(building);
-        recycledScore = scorer.score();
-        return recycledScore;
+        
+        try {
+            RecycledScorer scorer = new RecycledScorer(building);
+            return scorer.score();
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     /**
@@ -169,13 +209,22 @@ public class ScoringResult {
      * @return the stone score
      */
     public int getStoneScore() {
-        if (violations.hasViolations()) {
-            stoneScore = 0;
+        // Return cached value if already calculated
+        if (stoneScore > 0) {
+            return stoneScore;
+        }
+        
+        // Return 0 if there are violations or the building is empty
+        if (violations.hasViolations() || building.isEmpty()) {
             return 0;
         }
-        StoneScorer scorer = new StoneScorer(building);
-        stoneScore = scorer.score();
-        return stoneScore;
+        
+        try {
+            StoneScorer scorer = new StoneScorer(building);
+            return scorer.score();
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     /**
@@ -185,13 +234,22 @@ public class ScoringResult {
      * @return the wood score
      */
     public int getWoodScore() {
-        if (violations.hasViolations()) {
-            woodScore = 0;
+        // Return cached value if already calculated
+        if (woodScore > 0) {
+            return woodScore;
+        }
+        
+        // Return 0 if there are violations or the building is empty
+        if (violations.hasViolations() || building.isEmpty()) {
             return 0;
         }
-        WoodScorer scorer = new WoodScorer(building);
-        woodScore = scorer.score();
-        return woodScore;
+        
+        try {
+            WoodScorer scorer = new WoodScorer(building);
+            return scorer.score();
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     /**
@@ -202,20 +260,26 @@ public class ScoringResult {
      * @return the bonus score
      */
     public int getBonusScore() {
+        // Return cached value if already calculated
+        if (bonusScore > 0) {
+            return bonusScore;
+        }
+        
         // If there are any rule violations, no bonus is awarded
         if (violations.hasViolations()) {
-            bonusScore = 0;
             return 0;
         }
         
-        // Check if the building matches the blueprint
-        if (checkBlueprintMatch()) {
-            bonusScore = BLUEPRINT_BONUS;
-        } else {
-            bonusScore = 0;
+        try {
+            // Check if the building matches the blueprint
+            if (checkBlueprintMatch()) {
+                return BLUEPRINT_BONUS;
+            } else {
+                return 0;
+            }
+        } catch (Exception e) {
+            return 0;
         }
-        
-        return bonusScore;
     }
 
     /**
@@ -227,6 +291,25 @@ public class ScoringResult {
         // Check if the building has any rule violations
         if (violations.hasViolations()) {
             return false;
+        }
+
+        // Special case: if building is empty, check if blueprint allows empty
+        if (building.isEmpty()) {
+            // For empty buildings, check if all spaces in the blueprint are either:
+            // 1. Prohibited spaces (marked with X)
+            // 2. Have a target height of 0 (not specified)
+            for (int row = 1; row <= Building.MAX_ROWS; row++) {
+                for (int col = 1; col <= Building.MAX_COLS; col++) {
+                    Space space = Space.from(Row.at(row), Col.at(col));
+                    int blueprintHeight = blueprint.getHeight(space);
+                    
+                    // If the blueprint specifies a height greater than 0, the empty building doesn't match
+                    if (blueprintHeight > 0) {
+                        return false;
+                    }
+                }
+            }
+            return true; // All spaces are either prohibited or unspecified
         }
 
         // Check each position in the blueprint
@@ -256,9 +339,6 @@ public class ScoringResult {
                     }
                 }
                 // If the blueprint has a 0 (empty or not specified), any height is allowed
-                /*else if (blueprintHeight == 0) {
-                    return true;
-                } */
             }
         }
         
@@ -273,15 +353,50 @@ public class ScoringResult {
      * @return the total score
      */
     public int getTotalScore() {
-        totalScore = glassScore + recycledScore + stoneScore + woodScore + bonusScore;
         return totalScore;
     }
 
     /**
-     * checkViolations() - Checks for rule violations in the building against the
-     * blueprint. Updates the violations list accordingly.
+     * Checks if the building has any stacks on prohibited spaces in the blueprint.
+     * This method must be called before other validation to ensure the exception
+     * is thrown first.
+     * 
+     * @throws InvalidPlacementException if the building has stacks on prohibited spaces
+     */
+    private void checkInvalidPlacement() throws InvalidPlacementException {
+        // If building is empty, there can't be any invalid placements
+        if (building.isEmpty()) {
+            return;
+        }
+        
+        for (int row = 0; row < Building.MAX_ROWS; row++) {
+            for (int col = 0; col < Building.MAX_COLS; col++) {
+                // Get the space at this position (convert from 0-based to 1-based indices)
+                Space space = Space.from(Row.at(row + 1), Col.at(col + 1));
+
+                // Check if this is a prohibited space in the blueprint
+                if (blueprint.isProhibitedSpace(space)) {
+                    // If there are dice here, it's an invalid placement
+                    if (building.getHeight(row, col) > 0) {
+                        throw new InvalidPlacementException(
+                            String.format("Invalid placement happened at %s.", space));
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * checkViolations() - 
+     * Checks for rule violations in the building.
+     * Updates the violations list accordingly.
      */
     private void checkViolations() {
+        // If building is empty, there are no violations
+        if (building.isEmpty()) {
+            return;
+        }
+        
         // First, check for standard rule violations in the building
         ViolationList buildingViolations = building.getViolations();
         violations.addAll(buildingViolations);

@@ -66,12 +66,17 @@ public class GlassScorer {
         // Iterate through all positions in the building
         for (int row = 0; row < Building.MAX_ROWS; row++) {
             for (int col = 0; col < Building.MAX_COLS; col++) {
-                // Check each possible level (max 6 dice stacked)
-                for (int level = 0; level <= 6; level++) {
-                    // Get the space at this position
-                    Space space = Space.from(Row.at(row + 1), Col.at(col + 1));
+                // Get the space at this position
+                Space space = Space.from(Row.at(row + 1), Col.at(col + 1));
+                
+                // Get the height of this stack
+                int stackHeight = building.getHeight(row, col);
+                
+                // Check each die in the stack
+                for (int level = 1; level <= stackHeight; level++) {
                     // Get the die at this position and level
-                    Die die = building.getDie(space, level + 1); // Get the die at this position
+                    Die die = building.getDie(space, level);
+                    
                     // Check if the die is clear glass
                     if (die != null && die.getMaterial() == Material.GLASS) {
                         // Add the face value to the score

@@ -59,4 +59,14 @@ public class Space {
     public int colVal() {
         return col.getVal();
     }
+    
+    /**
+     * Returns a string representation of this Space in the format [row,col].
+     * 
+     * @return a string representation of this Space
+     */
+    @Override
+    public String toString() {
+        return "[" + rowVal() + "," + colVal() + "]";
+    }
 }

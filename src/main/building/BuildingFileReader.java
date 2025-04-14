@@ -2,47 +2,39 @@ package main.building;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.List;
+
 import main.space.Space;
 import main.space.Row;
 import main.exceptions.checked.InvalidBuildingException;
+import main.logging.Loggable;
 import main.logging.SimpleLogger;
 import main.space.Col;
+import main.space.Position.DicePosition;
 
 /**
- * BuildingFileReader - reads a building from a file. The format of the file
- * building-01.txt is: [row.1] col.1 = "G3"
+ * BuildingFileReader - 
+ * reads a building from a file.
  * 
- * [row.2]
- * 
- * [row.3]
- * 
- * 
- * Where: - Each [row.X] indicates the start of a new row section - col.Y = "XZ"
- * entries specify a die at column Y with material X and face value Z
  */
 public class BuildingFileReader {
 
     /**
-     * BuildingFileReader() - Private constructor to prevent instantiation
+     * Private constructor to prevent instantiation
      */
     private BuildingFileReader() {
         // Private constructor to prevent instantiation
     }
 
     /**
-     * Loads a building from the specified file path in the format:
-     * [row.1] col.1 = "G3"
-     * 
-     * [row.2]
-     * 
-     * [row.3]
+     * Loads a building from the specified file path
      * 
      * @param filenamePath the path to the building file
      * @return a Building object constructed from the file contents
-     * @throws InvalidBuildingException if the file cannot be read or has an invalid
-     *                                  format
+     * @throws FileNotFoundException if the file cannot be found
+     * @throws InvalidBuildingException if the building is invalid
      */
     public static Building load(String filenamePath) throws FileNotFoundException, InvalidBuildingException {
         SimpleLogger logger = new SimpleLogger();
@@ -50,110 +42,140 @@ public class BuildingFileReader {
     }
 
     /**
-     * Loads a building from the specified file path in the new format: [row.1]
-     * col.1 = "G3"
-     * 
-     * [row.2]
-     * 
-     * [row.3]
+     * Loads a building from the specified file path with logging
      * 
      * @param filenamePath the path to the building file
+     * @param logger the logger to use
      * @return a Building object constructed from the file contents
-     * @throws IOException if the file cannot be read or has an invalid format
+     * @throws FileNotFoundException if the file cannot be found
+     * @throws InvalidBuildingException if the building is invalid
      */
-    public static Building load(String filenamePath, SimpleLogger logger) throws FileNotFoundException, InvalidBuildingException {
+    public static Building load(String filenamePath, Loggable logger)
+            throws FileNotFoundException, InvalidBuildingException {
         Building building = new Building();
+        boolean hasViolations = false;
 
-        // Read the file and populate the building with scanner
-        Scanner scanner = new Scanner(new File(filenamePath)); // throws FileNotFoundException
-
-        int currentRow = 0;
-
-        // Read each line of the file
-        while (scanner.hasNextLine()) {
-            String line = scanner.nextLine().trim(); // Trim leading/trailing whitespace
-
-            // Check if the line is empty
-            if (!line.isEmpty()) {
-
-                // Check if the line is a row header
-                if (line.startsWith("[row.") && line.endsWith("]")) {
-
-                    // Extract the row number
-                    String rowNumberStr = line.substring(5, line.length() - 1);
-
-                    currentRow = Integer.parseInt(rowNumberStr);
-                    if (currentRow < 1 || currentRow > Building.MAX_ROWS) {
-                        throw new InvalidBuildingException("<< INVALID ROW NUMBER >>");
-                    }
-
-                } else if (line.startsWith("col.")) {
-
-                    // Extract the column number and die information
-                    int equalsPos = line.indexOf('=');
-
-                    // Check if the line contains an equals sign
-                    if (equalsPos != -1) {
-
-                        // Extract the column number and die information
-                        String colPart = line.substring(0, equalsPos).trim();
-                        String valuePart = line.substring(equalsPos + 1).trim();
-
-                        // Check if the column number is valid
-                        if (colPart.startsWith("col.")) {
-
-                            // Extract the column number
-                            String colNumberStr = colPart.substring(4).trim();
-
-                            if (currentRow < 1 || currentRow > Building.MAX_ROWS) {
-                                throw new InvalidBuildingException("<< INVALID ROW NUMBER >>");
-                            } else {
-
-                                int column = Integer.parseInt(colNumberStr);
-
-                                // Check if the column number is valid
-                                if (column < 1 || column > Building.MAX_COLS) {
-                                    throw new InvalidBuildingException("<< INVALID COLUMN NUMBER >>");
-                                }
-
-                                // Check if the value part is in the correct format
-                                if (valuePart.startsWith("\"") && valuePart.endsWith("\"")) {
-                                    String diceStr = valuePart.substring(1, valuePart.length() - 1);
-                                    String[] diceArr = diceStr.split(" ");
-
-                                    // For each die in the list (from left to right = bottom to top)
-                                    for (String dieCode : diceArr) {
-                                        // Check if the die code is in the correct format
-                                        if (dieCode.length() == 2) {
-                                            Die die = new Die(dieCode);
-                                            Space space = Space.from(Row.at(currentRow), Col.at(column));
-                                            building.add(die, space);
-                                        }
-                                    }
-
-                                } else {
-                                    logger.log("The value is incorrect format.");
-                                }
-                            }
-                        }
-                    } else {
-                        logger.log("The line do not contain equals sign.");
-                    }
-                } else {
-                    logger.log("The line is not a column header.");
+        // Parse file and collect dice for each position
+        List<DicePosition> dicePositions = parseFile(filenamePath);
+        
+        // Add dice to the building
+        for (DicePosition pos : dicePositions) {
+            int row = pos.getRow();
+            int col = pos.getCol();
+            List<Die> dice = pos.getDice();
+            
+            // Add each die in the stack from bottom to top
+            for (Die die : dice) {
+                Space space = Space.from(Row.at(row), Col.at(col));
+                int level = building.getHeight(row - 1, col - 1) + 1;
+                
+                try {
+                    building.add(die, space);
+                } catch (InvalidBuildingException e) {
+                    // Log the exception with the expected message format
+                    String logMessage = String.format(
+                        "Error when adding %s at [%d,%d] to level %d. %s",
+                        die.toString(), row, col, level, e.getMessage());
+                    logger.log(logMessage);
+                    hasViolations = true;
                 }
-            } else {
-                logger.log("The line is empty.");
             }
-
         }
-
-        // Close the scanner
-        scanner.close();
 
         // Check for rule violations
         building.getViolations();
+        
+        // If there were violations during loading, throw an exception
+        if (hasViolations) {
+            throw new InvalidBuildingException("The building has violations, check the log for details.");
+        }
 
         return building;
+    }
+    
+    /**
+     * Parse the building file and extract dice positions
+     */
+    private static List<DicePosition> parseFile(String filenamePath) throws FileNotFoundException {
+        List<DicePosition> positions = new ArrayList<>();
+        Scanner scanner = new Scanner(new File(filenamePath));
+        
+        int currentRow = 0;
+        
+        while (scanner.hasNextLine()) {
+            String line = scanner.nextLine().trim();
+            
+            if (line.isEmpty()) {
+                continue;
+            }
+            
+            // Parse row header
+            if (line.startsWith("[row.") && line.endsWith("]")) {
+                String rowNumberStr = line.substring(5, line.length() - 1);
+                try {
+                    currentRow = Integer.parseInt(rowNumberStr);
+                    
+                    if (currentRow < 1 || currentRow > Building.MAX_ROWS) {
+                        throw new IllegalArgumentException("Invalid row number: " + currentRow);
+                    }
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("Invalid row number format: " + rowNumberStr);
+                }
+            } 
+            // Parse column entry
+            else if (line.startsWith("col.")) {
+                int equalsPos = line.indexOf('=');
+                
+                if (equalsPos == -1) {
+                    continue;
+                }
+                
+                String colPart = line.substring(0, equalsPos).trim();
+                String valuePart = line.substring(equalsPos + 1).trim();
+                
+                // Extract column number
+                if (!colPart.startsWith("col.")) {
+                    continue;
+                }
+                
+                String colNumberStr = colPart.substring(4).trim();
+                int column;
+                
+                try {
+                    column = Integer.parseInt(colNumberStr);
+                    
+                    if (column < 1 || column > Building.MAX_COLS) {
+                        throw new IllegalArgumentException("Invalid column number: " + column);
+                    }
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("Invalid column number format: " + colNumberStr);
+                }
+                
+                // Extract dice values
+                if (valuePart.startsWith("\"") && valuePart.endsWith("\"")) {
+                    String diceStr = valuePart.substring(1, valuePart.length() - 1);
+                    String[] diceArr = diceStr.split(" ");
+                    
+                    DicePosition position = new DicePosition(currentRow, column);
+                    
+                    // Parse each die in the stack
+                    for (String dieCode : diceArr) {
+                        if (dieCode.length() == 2) {
+                            try {
+                                Die die = new Die(dieCode);
+                                position.addDie(die);
+                            } catch (Exception e) {
+                                // Skip invalid dice
+                            }
+                        }
+                    }
+                    
+                    positions.add(position);
+                }
+            }
+        }
+        
+        scanner.close();
+        return positions;
     }
 }

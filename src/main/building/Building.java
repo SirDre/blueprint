@@ -3,6 +3,7 @@ package main.building;
 import java.util.ArrayList;
 
 import main.blueprint.Blueprint;
+import main.exceptions.checked.InvalidBuildingException;
 import main.exceptions.runtime.InvalidLevelException;
 import main.scorers.GlassScorer;
 import main.scorers.RecycledScorer;
@@ -110,8 +111,15 @@ public class Building {
      * 
      * @param die   the die to add
      * @param space the space position where to add the die
+     * @throws InvalidBuildingException if adding the die would create rule
+     *                                  violations
      */
-    public void add(Die die, Space space) {
+    public void add(Die die, Space space) throws InvalidBuildingException {
+        // First check if the die is null
+        if (die == null) {
+            throw new IllegalArgumentException("<< DIE CANNOT BE NULL >>");
+        }
+
         // Extract row and column from Space
         int row = space.rowVal();
         int column = space.colVal();
@@ -125,15 +133,19 @@ public class Building {
             return; // Invalid position
         }
 
-        // Add die to the stack
+        // Add die to the stack (always add it, even if there are violations)
         building[adjustedRow][adjustedColumn].add(die);
 
         // Update number of dice
         numberOfDice++;
 
-        // Height is now managed by getHeight() method which calculates dynamically
-        // height = Math.max(height, building[adjustedRow][adjustedColumn].getHeight());
-        // height = getHeight();
+        // Check for rule violations
+        ViolationList violations = getViolations();
+
+        // Throw an exception if there are violations, but don't remove the die
+        if (violations.hasViolations()) {
+            throw new InvalidBuildingException("Building has these violations: " + violations.toString() + ".");
+        }
     }
 
     /**
@@ -144,8 +156,19 @@ public class Building {
      * @param diceStack the stack of dice to add
      * @param space     the space position where to add the dice stack (1-based
      *                  indices)
+     * @throws InvalidBuildingException if adding the dice stack would create rule
+     *                                  violations
      */
-    public void add(DiceStack diceStack, Space space) {
+    public void add(DiceStack diceStack, Space space) throws InvalidBuildingException {
+        // First check if the dice stack is null
+        if (diceStack == null) {
+            throw new IllegalArgumentException("<< DICE STACK CANNOT BE NULL >>");
+        }
+        // Check if the dice stack is empty
+        if (diceStack.isEmpty()) {
+            return; // Nothing to add
+        }
+
         // Extract row and column from Space
         int row = space.rowVal() - 1; // Convert to 0-based index
         int column = space.colVal() - 1; // Convert to 0-based index
@@ -158,10 +181,18 @@ public class Building {
         // Get all dice from the new stack
         ArrayList<Die> diceToAdd = diceStack.getDice();
 
-        // Add each die from the new stack on top of the existing stack
+        // Add each die individually to the building's stack
         for (Die die : diceToAdd) {
-            // We need to pass the original Space object as it expects 1-based indices
-            add(die, space);
+            building[row][column].add(die);
+            numberOfDice++;
+        }
+
+        // Check for rule violations
+        ViolationList violations = getViolations();
+
+        // Throw an exception if there are violations, but don't remove the dice
+        if (violations.hasViolations()) {
+            throw new InvalidBuildingException("Building has these violations: " + violations.toString() + ".");
         }
     }
 
@@ -317,6 +348,42 @@ public class Building {
                 // Check for overlarge stacks (more than MAX_DICE dice in a single stack)
                 if (stackHeight > MAX_DICE) {
                     violations.add(RuleViolation.STACK_OVERLARGE); // overlarge stack violation
+                } else if (stackHeight > 0) {
+                    // Check for descending dice violation
+                    // Manually check if the stack has descending dice (since DiceStack doesn't have
+                    // hasDescendingDice())
+                    boolean hasDescendingDice = false;
+                    for (int i = 1; i < stackHeight; i++) {
+                        // Compare current die with the one below it
+                        Die upperDie = stack.getDie(i + 1);
+                        Die lowerDie = stack.getDie(i);
+                        // If the upper die has a lower face value than the lower die
+                        if (upperDie.getFace() < lowerDie.getFace()) {
+                            hasDescendingDice = true;
+                            break;
+                        }
+                    }
+
+                    if (hasDescendingDice) {
+                        violations.add(RuleViolation.DESCENDING_DICE); // descending dice violation
+                    }
+
+                    boolean hasOverlargeDice = false; // reset for next stack
+                    // check for overlarge dice (more than MAX_DICE dice in a single stack)
+                    for (int i = 0; i < stackHeight; i++) {
+                        Die die = stack.getDie(i + 1); // get the die at the current level
+                        if (die.getFace() > MAX_DICE) {
+                            hasOverlargeDice = true;
+                            break;
+                        }
+                    }
+                    if (hasOverlargeDice) {
+                        violations.add(RuleViolation.BUILDING_OVERLARGE); // overlarge building violation); // overlarge
+                                                                          // stack violation
+                    }
+
+                    // check for building overlarge
+
                 }
 
                 // Add any violations that may exist in the individual stacks
@@ -670,43 +737,42 @@ public class Building {
             return "<< EMPTY BUILDING >>";
         }
 
-        StringBuilder result = new StringBuilder();
+        String result = "";
 
         // Row 2 (top section - 3 lines)
-        appendLines(result, 0);
+        result += appendLines(0) + "\n";
 
         // Section divider
-        result.append("==+==\n");
+        result += "==+==\n";
 
         // Row 1 (middle section - 3 lines)
-        appendLines(result, 1);
+        result += appendLines(1) + "\n";
 
         // Section divider
-        result.append("==+==\n");
+        result += "==+==\n";
 
         // Row 0 (bottom section - 3 lines)
-        appendLines(result, 2);
+        result += appendLines(2) + "\n";
 
         // Remove trailing newline if exists
         if (result.length() > 0 && result.charAt(result.length() - 1) == '\n') {
-            result.deleteCharAt(result.length() - 1); // remove the last newline
+            result = result.substring(0, result.length() - 1); // remove the last newline
         }
 
-        return result.toString();
+        return result;
     }
 
     /**
-     * appendLines(StringBuilder, int) - The building is represented as three
+     * appendLines(int) - The building is represented as three
      * sections, each consisting of three/four lines. Each section represents a row
      * of the building, with two columns for the left and right stacks.
      *
      * Returns a string representation of the building, formatted as in the original
      * file.
      * 
-     * @param result The StringBuilder to append to
-     * @param row    The row to append
+     * @param row The row to append
      */
-    private void appendLines(StringBuilder result, int row) {
+    private String appendLines(int row) {
         // Get dice stacks for this row
         DiceStack leftStack = building[row][0];
         DiceStack rightStack = building[row][1];
@@ -717,6 +783,9 @@ public class Building {
 
         maxStack = getHeight(); // get the height of the tallest stack
 
+        String result = "";
+        // Initialize the maxStack variable
+        // for (int i = maxStack; i >= 0; i--) {
         for (int i = maxStack - 1; i >= 0; i--) {
             String leftCell = "--";
             String rightCell = "--";
@@ -735,9 +804,10 @@ public class Building {
                 rightCell = rightDice.get(rightIndex).toString();
             }
 
-            // Append the formatted line
-            result.append(leftCell).append("|").append(rightCell).append("\n");
+            // Concatenate the formatted line
+            result += leftCell + "|" + rightCell + "\n";
         }
+        return result;
     }
 
 }

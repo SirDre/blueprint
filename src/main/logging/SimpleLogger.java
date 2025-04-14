@@ -19,7 +19,6 @@ public class SimpleLogger implements Loggable {
     private static final String LOG_PATH = "logs/app.log";
     private final Logger logger;
     
-
     private List<String> messages = new ArrayList<>();
 
     public SimpleLogger() {
@@ -53,10 +52,11 @@ public class SimpleLogger implements Loggable {
      */
     public void log(String msg) {
         logger.log(Level.WARNING, msg);
+        // Add the message to the list for testing
+        messages.add(msg);
     }
  
     public List<String> getMessages() {
         return messages;
     }    
 }
- 

@@ -2,6 +2,7 @@ package main.building;
 
 import java.util.ArrayList;
 
+import main.exceptions.checked.InvalidBuildingException;
 import main.exceptions.runtime.InvalidLevelException;
 import main.violations.RuleViolation;
 import main.violations.ViolationList;
@@ -71,6 +72,15 @@ public class DiceStack {
         if (addDie == null) {
             throw new IllegalArgumentException("<< DIE CANNOT BE NULL >>");
         }
+
+        // Check for descending dice violation before adding
+        if (height >= 1) {
+            Die topDie = dieStackArrayList.get(height - 1);
+            if (topDie.getFace() > addDie.getFace()) {
+                violationList.add(RuleViolation.DESCENDING_DICE);
+            }
+        }
+
         // Add the die to the stack (at the top, which is the end of the ArrayList)
         dieStackArrayList.add(addDie);
         height++;
@@ -92,6 +102,7 @@ public class DiceStack {
                 violationList.add(RuleViolation.DESCENDING_DICE);
             }
         }
+
     }
 
     /*
